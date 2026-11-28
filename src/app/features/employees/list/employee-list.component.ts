@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
@@ -11,6 +18,7 @@ import {
   SortColumn,
 } from '../../../core/models/employee';
 import { EmployeeService } from '../../../core/services/employee.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { ToastService } from '../../../shared/components/toast/toast.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { StatusChipComponent } from '../../../shared/components/status-chip/status-chip.component';
@@ -35,6 +43,7 @@ import { IdrPipe, LongDatePipe } from '../../../shared/pipes/format.pipes';
 export class EmployeeListComponent {
   private readonly employeeService = inject(EmployeeService);
   private readonly toast = inject(ToastService);
+  private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
 
   private readonly usernameChanges = new Subject<string>();
@@ -81,20 +90,42 @@ export class EmployeeListComponent {
   readonly sortColumn = computed(() => this.query().sort);
   readonly sortDirection = computed(() => this.query().dir);
 
-  // --- Delete confirmation state ---
-  readonly deleteTarget = signal<Employee | null>(null);
-  readonly deleteOpen = computed(() => this.deleteTarget() !== null);
-  readonly deleteMessage = computed(() => {
-    const target = this.deleteTarget();
-    return target
-      ? `Data "${target.firstName} ${target.lastName}" (${target.username}) akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`
-      : '';
+  // --- Delete confirmation state (single row or bulk) ---
+  readonly pendingDelete = signal<{ usernames: string[]; message: string } | null>(null);
+  readonly deleteOpen = computed(() => this.pendingDelete() !== null);
+  readonly deleteTitle = computed(() => {
+    const pending = this.pendingDelete();
+    return pending && pending.usernames.length > 1 ? 'Hapus employee terpilih?' : 'Hapus employee?';
+  });
+  readonly deleteMessage = computed(() => this.pendingDelete()?.message ?? '');
+
+  // --- Bulk selection (scoped to the rows currently visible) ---
+  readonly selection = signal<ReadonlySet<string>>(new Set<string>());
+  readonly selectedCount = computed(() => this.selection().size);
+  readonly allOnPageSelected = computed(() => {
+    const rows = this.result().rows;
+    return rows.length > 0 && rows.every((row) => this.selection().has(row.username));
+  });
+  readonly someOnPageSelected = computed(() => {
+    const rows = this.result().rows;
+    return !this.allOnPageSelected() && rows.some((row) => this.selection().has(row.username));
   });
 
   constructor() {
     this.usernameChanges
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((value) => this.employeeService.updateQuery({ username: value }));
+
+    // Filtering, sorting, paging or deleting changes the visible rows; drop any
+    // selection that is no longer on screen so the toolbar never acts on
+    // invisible records.
+    effect(() => {
+      const visible = new Set(this.result().rows.map((row) => row.username));
+      this.selection.update((current) => {
+        const next = new Set([...current].filter((username) => visible.has(username)));
+        return next.size === current.size ? current : next;
+      });
+    });
   }
 
   onUsernameInput(value: string): void {
@@ -148,26 +179,98 @@ export class EmployeeListComponent {
 
   /** Opens the confirmation dialog. Deleting only happens after confirmation. */
   requestDelete(employee: Employee): void {
-    this.deleteTarget.set(employee);
+    this.pendingDelete.set({
+      usernames: [employee.username],
+      message: `Data "${employee.firstName} ${employee.lastName}" (${employee.username}) akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`,
+    });
   }
 
   cancelDelete(): void {
-    this.deleteTarget.set(null);
+    this.pendingDelete.set(null);
   }
 
   /** Red notification for the delete action, after the record is actually removed. */
   confirmDelete(): void {
-    const target = this.deleteTarget();
-    if (!target) {
+    const pending = this.pendingDelete();
+    if (!pending) {
       return;
     }
 
-    this.employeeService.remove(target.username);
-    this.deleteTarget.set(null);
-    this.toast.danger(
-      'Delete employee',
-      `Data "${target.firstName} ${target.lastName}" berhasil dihapus.`,
-    );
+    if (pending.usernames.length === 1) {
+      const username = pending.usernames[0];
+      const target = this.employeeService.findByUsername(username);
+      const label = target ? `${target.firstName} ${target.lastName}` : username;
+
+      this.employeeService.remove(username);
+      this.pendingDelete.set(null);
+      this.toast.danger('Delete employee', `Data "${label}" berhasil dihapus.`);
+      this.notifications.notify({
+        tone: 'danger',
+        title: 'Employee dihapus',
+        message: `${label} (${username})`,
+      });
+      return;
+    }
+
+    const removed = this.employeeService.removeMany(pending.usernames);
+    this.pendingDelete.set(null);
+    this.selection.set(new Set<string>());
+    this.toast.danger('Delete employee', `${removed} data employee berhasil dihapus.`);
+    this.notifications.notify({
+      tone: 'danger',
+      title: `${removed} employee dihapus`,
+      message: 'Dihapus melalui bulk action di Employee List.',
+    });
+  }
+
+  // --- Bulk selection handlers ---
+
+  isSelected(username: string): boolean {
+    return this.selection().has(username);
+  }
+
+  toggleRow(username: string): void {
+    this.selection.update((current) => {
+      const next = new Set(current);
+      if (next.has(username)) {
+        next.delete(username);
+      } else {
+        next.add(username);
+      }
+      return next;
+    });
+  }
+
+  /** Header checkbox: select every row on the current page, or clear them. */
+  toggleAllOnPage(checked: boolean): void {
+    const rows = this.result().rows.map((row) => row.username);
+    this.selection.update((current) => {
+      const next = new Set(current);
+      for (const username of rows) {
+        if (checked) {
+          next.add(username);
+        } else {
+          next.delete(username);
+        }
+      }
+      return next;
+    });
+  }
+
+  clearSelection(): void {
+    this.selection.set(new Set<string>());
+  }
+
+  requestBulkDelete(): void {
+    const usernames = [...this.selection()];
+    if (usernames.length === 0) {
+      return;
+    }
+
+    this.pendingDelete.set({
+      usernames,
+      message: `${usernames.length} employee terpilih akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`,
+    });
   }
 
   ariaSort(column: SortColumn): 'ascending' | 'descending' | 'none' {

@@ -83,6 +83,28 @@
       </div>
     </div>
 
+    <!-- Bulk selection toolbar -->
+    @if (selectedCount() > 0) {
+      <div class="px-4 py-2.5 bg-primary-50 border-b border-line flex items-center gap-3 flex-wrap">
+        <span class="text-[12.5px] font-semibold text-primary">
+          {{ selectedCount() }} dipilih
+        </span>
+        <div class="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            class="btn btn-danger btn-sm text-white"
+            (click)="requestBulkDelete()"
+          >
+            <app-icon name="trash" size="14" />
+            Hapus terpilih
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="clearSelection()">
+            Batal
+          </button>
+        </div>
+      </div>
+    }
+
     <!-- Active filters -->
     @if (activeFilterCount() > 0) {
       <div
@@ -119,7 +141,10 @@
               <input
                 type="checkbox"
                 class="w-4 h-4 rounded border-line accent-primary"
-                aria-label="Pilih semua"
+                aria-label="Pilih semua employee di halaman ini"
+                [checked]="allOnPageSelected()"
+                [indeterminate]="someOnPageSelected()"
+                (change)="toggleAllOnPage($any($event.target).checked)"
               />
             </th>
             <th
@@ -203,6 +228,8 @@
                   type="checkbox"
                   class="w-4 h-4 rounded border-line accent-primary"
                   [attr.aria-label]="'Pilih ' + employee.username"
+                  [checked]="isSelected(employee.username)"
+                  (change)="toggleRow(employee.username)"
                 />
               </td>
               <td class="px-4 py-3 whitespace-nowrap">
@@ -286,6 +313,14 @@
       @for (employee of result().rows; track employee.username) {
         <div class="p-4 active:bg-slate-50" (click)="openDetail(employee.username)">
           <div class="flex items-start gap-3">
+            <input
+              type="checkbox"
+              class="w-4 h-4 mt-1 rounded border-line accent-primary shrink-0"
+              [attr.aria-label]="'Pilih ' + employee.username"
+              [checked]="isSelected(employee.username)"
+              (click)="$event.stopPropagation()"
+              (change)="toggleRow(employee.username)"
+            />
             <span
               class="w-10 h-10 rounded-full bg-primary-50 text-primary grid place-items-center text-[12px] font-bold shrink-0"
             >
@@ -388,7 +423,7 @@
 <app-confirm-dialog
   [open]="deleteOpen()"
   tone="danger"
-  title="Hapus employee?"
+  [title]="deleteTitle()"
   [message]="deleteMessage()"
   confirmLabel="Ya, hapus"
   (confirmed)="confirmDelete()"

@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { ToastService } from '../../../shared/components/toast/toast.component';
 
 @Component({
   selector: 'app-login',
@@ -14,6 +15,7 @@ export class LoginComponent {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
 
   readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required]],
@@ -43,11 +45,11 @@ export class LoginComponent {
     this.errorMessage.set('');
     this.submitting.set(true);
 
-    const { username, password } = this.form.getRawValue();
+    const { username, password, remember } = this.form.getRawValue();
 
     // Small delay so the loading state is visible, mirroring a real request.
     setTimeout(() => {
-      const success = this.auth.login(username, password);
+      const success = this.auth.login(username, password, remember);
       this.submitting.set(false);
 
       if (success) {
@@ -57,5 +59,13 @@ export class LoginComponent {
         this.form.controls.password.reset();
       }
     }, 500);
+  }
+
+  /** The demo has no backend, so this only explains how to get a reset. */
+  forgotPassword(): void {
+    this.toast.info(
+      'Lupa password?',
+      'Hubungi administrator untuk reset password. Demo credential: admin / admin123.',
+    );
   }
 }

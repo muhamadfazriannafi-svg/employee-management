@@ -6,11 +6,16 @@
   >
     <div
       class="absolute inset-0 opacity-[0.12]"
-      style="background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 0); background-size: 26px 26px"
+      style="
+        background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 0);
+        background-size: 26px 26px;
+      "
     ></div>
 
     <div class="relative flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 grid place-items-center font-bold text-sm">
+      <div
+        class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 grid place-items-center font-bold text-sm"
+      >
         EM
       </div>
       <div>
@@ -37,7 +42,9 @@
   <div class="flex items-center justify-center p-6 sm:p-12">
     <div class="w-full max-w-[400px]">
       <div class="flex items-center gap-3 mb-9 lg:hidden">
-        <div class="w-9 h-9 rounded-xl bg-primary grid place-items-center font-bold text-sm text-white">
+        <div
+          class="w-9 h-9 rounded-xl bg-primary grid place-items-center font-bold text-sm text-white"
+        >
           EM
         </div>
         <p class="font-semibold">Employee Management</p>
@@ -57,7 +64,9 @@
               id="username"
               type="text"
               class="field pl-10"
-              [class.field-invalid]="form.controls.username.touched && form.controls.username.invalid"
+              [class.field-invalid]="
+                form.controls.username.touched && form.controls.username.invalid
+              "
               formControlName="username"
               autocomplete="username"
               placeholder="Masukkan username"
@@ -75,7 +84,9 @@
               id="password"
               [type]="showPassword() ? 'text' : 'password'"
               class="field pr-11"
-              [class.field-invalid]="form.controls.password.touched && form.controls.password.invalid"
+              [class.field-invalid]="
+                form.controls.password.touched && form.controls.password.invalid
+              "
               formControlName="password"
               autocomplete="current-password"
               placeholder="Masukkan password"
@@ -113,14 +124,25 @@
             />
             Remember me
           </label>
-          <a href="#" class="text-[13px] font-medium text-primary hover:underline">Lupa password?</a>
+          <button
+            type="button"
+            class="text-[13px] font-medium text-primary hover:underline"
+            (click)="forgotPassword()"
+          >
+            Lupa password?
+          </button>
         </div>
 
         <button type="submit" class="btn btn-primary w-full" [disabled]="submitting()">
           @if (submitting()) {
             <svg class="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none">
               <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity="0.25" />
-              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              <path
+                d="M21 12a9 9 0 0 0-9-9"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
             </svg>
             Memproses…
           } @else {

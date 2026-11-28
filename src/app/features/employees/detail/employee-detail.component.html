@@ -1,12 +1,18 @@
 <div class="max-w-[980px]">
   @if (employee(); as current) {
     <!-- Hero -->
-    <div class="bg-white rounded-xl2 border border-line shadow-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
-      <div class="w-16 h-16 rounded-full bg-primary-50 text-primary grid place-items-center text-xl font-bold shrink-0">
+    <div
+      class="bg-white rounded-xl2 border border-line shadow-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4"
+    >
+      <div
+        class="w-16 h-16 rounded-full bg-primary-50 text-primary grid place-items-center text-xl font-bold shrink-0"
+      >
         {{ initials() }}
       </div>
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-ink">{{ current.firstName }} {{ current.lastName }}</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-ink">
+          {{ current.firstName }} {{ current.lastName }}
+        </h1>
         <div class="mt-1 flex items-center gap-2 flex-wrap">
           <span class="text-[13.5px] text-muted">&#64;{{ current.username }}</span>
           <span class="text-faint">·</span>
@@ -67,13 +73,17 @@
             <dt class="text-[13px] text-muted">Group</dt>
             <dd class="text-[13.5px] font-medium text-ink">{{ current.group }}</dd>
           </div>
-          <div class="px-5 py-3 grid grid-cols-[110px_1fr] sm:grid-cols-[130px_1fr] gap-3 items-center">
+          <div
+            class="px-5 py-3 grid grid-cols-[110px_1fr] sm:grid-cols-[130px_1fr] gap-3 items-center"
+          >
             <dt class="text-[13px] text-muted">Status</dt>
             <dd><app-status-chip [status]="current.status" /></dd>
           </div>
           <div class="px-5 py-4">
             <dt class="text-[13px] text-muted mb-1">Basic Salary</dt>
-            <dd class="flex items-center gap-2 text-[26px] font-bold tracking-tight tabular-nums text-ink">
+            <dd
+              class="flex items-center gap-2 text-[26px] font-bold tracking-tight tabular-nums text-ink"
+            >
               <app-icon name="currency" size="22" class="text-primary" />
               {{ current.basicSalary | idr }}
             </dd>
@@ -92,7 +102,9 @@
         <app-icon name="search" size="22" />
       </div>
       <h1 class="mt-3 text-lg font-semibold text-ink">Employee tidak ditemukan</h1>
-      <p class="mt-1 text-[13px] text-muted">Data dengan username “{{ username() }}” tidak tersedia.</p>
+      <p class="mt-1 text-[13px] text-muted">
+        Data dengan username “{{ username() }}” tidak tersedia.
+      </p>
       <button type="button" class="btn btn-primary mt-5" (click)="goBack()">
         <app-icon name="chevron-left" size="16" />
         Kembali ke Employee List

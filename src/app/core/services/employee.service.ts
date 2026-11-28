@@ -90,6 +90,25 @@ export class EmployeeService {
     this.persist();
   }
 
+  /** Removes several records at once, persisting only once. */
+  removeMany(usernames: readonly string[]): number {
+    if (usernames.length === 0) {
+      return 0;
+    }
+
+    const targets = new Set(usernames);
+    const before = this.employees().length;
+    const remaining = this.employees().filter((item) => !targets.has(item.username));
+
+    if (remaining.length === before) {
+      return 0;
+    }
+
+    this.employees.set(remaining);
+    this.persist();
+    return before - remaining.length;
+  }
+
   /** Restore the seeded data set (useful after playing with the demo). */
   resetData(): void {
     this.employees.set(buildDummyEmployees());

@@ -18,6 +18,9 @@ module.exports = {
         faint: '#94A3B8',
         line: '#E2E8F0',
         app: '#F6F8FB',
+        success: '#16A34A',
+        danger: '#DC2626',
+        warning: '#B45309',
       },
       boxShadow: {
         card: '0 1px 2px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.06)',

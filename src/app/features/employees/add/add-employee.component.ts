@@ -9,6 +9,7 @@ import {
   EmployeeStatus,
 } from '../../../core/models/employee';
 import { EmployeeService } from '../../../core/services/employee.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { ToastService } from '../../../shared/components/toast/toast.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { DatePickerComponent } from '../../../shared/components/date-picker/date-picker.component';
@@ -34,6 +35,7 @@ export class AddEmployeeComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
+  private readonly notifications = inject(NotificationService);
 
   /** Username of the record being edited; `null` means "create" mode. */
   readonly originalUsername = signal<string | null>(null);
@@ -197,6 +199,12 @@ export class AddEmployeeComponent {
           'Employee diperbarui',
           `Data "${employee.firstName} ${employee.lastName}" berhasil diubah.`,
         );
+        this.notifications.notify({
+          tone: 'warning',
+          title: 'Employee diperbarui',
+          message: `${employee.firstName} ${employee.lastName} (${employee.username})`,
+          link: `/employees/${employee.username}`,
+        });
         this.router.navigate(['/employees']);
         return;
       }
@@ -206,6 +214,12 @@ export class AddEmployeeComponent {
         'Employee tersimpan',
         `${employee.firstName} ${employee.lastName} berhasil ditambahkan.`,
       );
+      this.notifications.notify({
+        tone: 'success',
+        title: 'Employee ditambahkan',
+        message: `${employee.firstName} ${employee.lastName} (${employee.username})`,
+        link: `/employees/${employee.username}`,
+      });
       // Returning to the list keeps its previous search state because list
       // state lives in the EmployeeService, not in the component.
       this.router.navigate(['/employees']);

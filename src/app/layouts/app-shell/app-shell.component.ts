@@ -5,6 +5,8 @@ import { filter, map } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { EmployeeService } from '../../core/services/employee.service';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
+import { NotificationBellComponent } from '../../shared/components/notification-bell/notification-bell.component';
+import { NotificationService } from '../../core/services/notification.service';
 
 interface NavItem {
   label: string;
@@ -24,15 +26,21 @@ interface Crumb {
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, NotificationBellComponent],
   templateUrl: './app-shell.component.html',
 })
 export class AppShellComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly employeeService = inject(EmployeeService);
+  private readonly notifications = inject(NotificationService);
 
   readonly drawerOpen = signal(false);
+
+  constructor() {
+    // Keep the notification socket alive for the whole authenticated session.
+    this.notifications.connect();
+  }
 
   readonly navItems: NavItem[] = [
     { label: 'Dashboard', icon: 'grid', link: '/dashboard', exact: true },

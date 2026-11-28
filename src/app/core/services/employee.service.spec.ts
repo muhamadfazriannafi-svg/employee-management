@@ -52,6 +52,24 @@ describe('EmployeeService', () => {
     expect(service.findByUsername(target.username)).toBeUndefined();
   });
 
+  it('removeMany() deletes several records in a single pass', () => {
+    const [first, second] = service.all();
+    const before = service.totalEmployees();
+
+    const removed = service.removeMany([first.username, second.username]);
+
+    expect(removed).toBe(2);
+    expect(service.totalEmployees()).toBe(before - 2);
+    expect(service.findByUsername(first.username)).toBeUndefined();
+    expect(service.findByUsername(second.username)).toBeUndefined();
+  });
+
+  it('removeMany() ignores unknown usernames', () => {
+    const before = service.totalEmployees();
+    expect(service.removeMany(['tidak.ada'])).toBe(0);
+    expect(service.totalEmployees()).toBe(before);
+  });
+
   it('persists changes to localStorage', () => {
     const target = service.all()[0];
     service.update(target.username, { lastName: 'Diperbarui' });

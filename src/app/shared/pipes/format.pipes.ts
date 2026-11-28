@@ -18,8 +18,18 @@ export class IdrPipe implements PipeTransform {
 @Pipe({ name: 'longDate' })
 export class LongDatePipe implements PipeTransform {
   private static readonly MONTHS = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
   ];
 
   transform(value: string | Date | null | undefined): string {
