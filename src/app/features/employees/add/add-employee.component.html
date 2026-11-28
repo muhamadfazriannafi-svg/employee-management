@@ -196,12 +196,31 @@
             ariaLabel="Group"
             placeholder="Pilih group"
             searchPlaceholder="Cari group…"
-            [options]="groupOptions"
+            [options]="groupOptions()"
             [searchable]="true"
             [invalid]="group.touched && group.invalid"
           />
           @if (group.touched && group.invalid) {
             <p class="error-text">Group wajib dipilih.</p>
+          }
+        </div>
+
+        <!-- Optional link into the Organization module. -->
+        <div>
+          <label class="label" for="jobPosition">Job Position</label>
+          <app-select
+            id="jobPosition"
+            formControlName="jobPositionId"
+            ariaLabel="Job position"
+            placeholder="Pilih job position"
+            searchPlaceholder="Cari job position…"
+            [options]="positionOptions()"
+            [searchable]="true"
+          />
+          @if (positionOptions().length === 0) {
+            <p class="hint">Pilih group terlebih dahulu untuk melihat job position.</p>
+          } @else {
+            <p class="hint">Opsional. Daftar mengikuti department dari group yang dipilih.</p>
           }
         </div>
 

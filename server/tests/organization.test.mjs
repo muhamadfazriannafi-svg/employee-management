@@ -89,6 +89,9 @@ describe('Organization API', () => {
     for (const position of body.positions) {
       assert.ok(body.departments.some((department) => department.id === position.departmentId));
     }
+    // Manager / leader pickers use the same employee list as the app.
+    assert.ok(body.employees.length >= 100);
+    assert.ok(body.employees.every((employee) => employee.id && employee.name));
   });
 
   test('department list supports search, pagination and derived counts', async () => {
@@ -283,6 +286,38 @@ describe('Organization API', () => {
     assert.ok(inUse.body.error.details.employees > 0);
   });
 
+  test('reassigns employees before deleting a job position in use', async () => {
+    const created = await bff.request('/api/organization/positions', {
+      method: 'POST',
+      body: {
+        name: 'Finance Analyst',
+        code: 'FAN',
+        level: 'Mid',
+        departmentId: 'dept-fin',
+        description: 'Analisis anggaran.',
+        status: 'Active',
+      },
+    });
+    assert.equal(created.status, 201);
+
+    const source = await bff.request('/api/organization/positions/pos-accountant');
+    const affected = source.body.totalEmployees;
+    assert.ok(affected > 0);
+
+    const moved = await bff.request('/api/organization/positions/pos-accountant', {
+      method: 'DELETE',
+      body: { reassignTo: created.body.id },
+    });
+    assert.equal(moved.status, 200);
+    assert.equal(moved.body.movedEmployees, affected);
+
+    const target = await bff.request(`/api/organization/positions/${created.body.id}`);
+    assert.equal(target.body.totalEmployees, affected);
+    assert.ok(
+      target.body.employees.every((employee) => employee.jobPositionId === created.body.id),
+    );
+  });
+
   test('chart exposes company → department → group → employee', async () => {
     const { status, body } = await bff.request('/api/organization/chart');
     assert.equal(status, 200);
@@ -311,6 +346,11 @@ describe('Organization API', () => {
   });
 
   test('employee writes receive organization links', async () => {
+    // Pick a live Finance position: earlier tests may have replaced some.
+    const options = await bff.request('/api/organization/options');
+    const position = options.body.positions.find((item) => item.departmentId === 'dept-fin');
+    assert.ok(position);
+
     const created = await bff.request('/api/employees', {
       method: 'POST',
       body: {
@@ -323,13 +363,13 @@ describe('Organization API', () => {
         status: 'Active',
         group: 'Finance',
         description: 'Probe employee for the organization module.',
-        jobPositionId: 'pos-accountant',
+        jobPositionId: position.id,
       },
     });
     assert.equal(created.status, 201);
     assert.equal(created.body.groupId, 'grp-fin');
     assert.equal(created.body.departmentId, 'dept-fin');
-    assert.equal(created.body.jobPositionId, 'pos-accountant');
+    assert.equal(created.body.jobPositionId, position.id);
 
     const removed = await bff.request('/api/employees/org.probe', { method: 'DELETE' });
     assert.equal(removed.status, 200);

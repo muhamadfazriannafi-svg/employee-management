@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -8,6 +8,12 @@ import { IconComponent, IconName } from '../../shared/components/icon/icon.compo
 import { NotificationBellComponent } from '../../shared/components/notification-bell/notification-bell.component';
 import { NotificationService } from '../../core/services/notification.service';
 
+interface NavChild {
+  label: string;
+  icon: IconName;
+  link: string;
+}
+
 interface NavItem {
   label: string;
   icon: IconName;
@@ -15,6 +21,8 @@ interface NavItem {
   exact: boolean;
   /** Placeholder pages that are not built yet. */
   soon?: boolean;
+  /** Submenu, rendered as an expandable group. */
+  children?: NavChild[];
 }
 
 interface Crumb {
@@ -40,15 +48,41 @@ export class AppShellComponent {
   constructor() {
     // Keep the notification socket alive for the whole authenticated session.
     this.notifications.connect();
+
+    // Landing directly on /organization/* should show the submenu expanded.
+    effect(() => {
+      if (this.url().startsWith('/organization')) {
+        this.organizationOpen.set(true);
+      }
+    });
+  }
+
+  toggleOrganization(): void {
+    this.organizationOpen.update((open) => !open);
   }
 
   readonly navItems: NavItem[] = [
     { label: 'Dashboard', icon: 'grid', link: '/dashboard', exact: true },
     { label: 'Employees', icon: 'users', link: '/employees', exact: false },
-    { label: 'Groups', icon: 'groups', link: '', exact: false, soon: true },
+    {
+      label: 'Organization',
+      icon: 'sitemap',
+      link: '',
+      exact: false,
+      children: [
+        { label: 'Overview', icon: 'grid', link: '/organization/overview' },
+        { label: 'Departments', icon: 'building', link: '/organization/departments' },
+        { label: 'Groups', icon: 'layers', link: '/organization/groups' },
+        { label: 'Job Positions', icon: 'briefcase', link: '/organization/positions' },
+        { label: 'Organization Chart', icon: 'sitemap', link: '/organization/chart' },
+      ],
+    },
     { label: 'Reports', icon: 'reports', link: '', exact: false, soon: true },
     { label: 'Settings', icon: 'settings', link: '', exact: false, soon: true },
   ];
+
+  /** Organization submenu starts open when the URL is already inside it. */
+  readonly organizationOpen = signal(this.router.url.startsWith('/organization'));
 
   readonly user = this.auth.user;
   readonly employeeCount = this.employeeService.totalEmployees;
@@ -90,8 +124,10 @@ export class AppShellComponent {
 /**
  * Derives the breadcrumb trail from the active URL so each page shows its own
  * location instead of a hardcoded "Employees" label.
+ *
+ * Exported for the unit tests; it is pure, so it needs no TestBed.
  */
-function buildBreadcrumbs(url: string): Crumb[] {
+export function buildBreadcrumbs(url: string): Crumb[] {
   const path = url.split('?')[0].split('#')[0];
   const segments = path.split('/').filter((segment) => segment !== '');
 
@@ -101,6 +137,10 @@ function buildBreadcrumbs(url: string): Crumb[] {
 
   if (segments[0] === 'dashboard') {
     return [{ label: 'Dashboard', link: null }];
+  }
+
+  if (segments[0] === 'organization') {
+    return buildOrganizationCrumbs(segments);
   }
 
   if (segments[0] !== 'employees') {
@@ -129,4 +169,41 @@ function buildBreadcrumbs(url: string): Crumb[] {
   // The record's own page: its username is the last (non-clickable) crumb.
   crumbs[crumbs.length - 1] = { label: username, link: null };
   return crumbs;
+}
+
+/** `/organization/groups/grp-eng/edit` → Organization / Groups / Edit */
+function buildOrganizationCrumbs(segments: string[]): Crumb[] {
+  const root: Crumb = { label: 'Organization', link: '/organization/overview' };
+  const [, section, id, action] = segments;
+
+  if (!section) {
+    return [{ label: 'Organization', link: null }];
+  }
+
+  const titles: Record<string, string> = {
+    overview: 'Overview',
+    departments: 'Departments',
+    groups: 'Groups',
+    positions: 'Job Positions',
+    chart: 'Organization Chart',
+  };
+
+  const label = titles[section] ?? section;
+
+  // Overview and chart have no sub-pages.
+  if (!id) {
+    return [{ ...root, link: section === 'overview' ? null : root.link }, { label, link: null }];
+  }
+
+  const crumbs: Crumb[] = [root, { label, link: `/organization/${section}` }];
+
+  if (id === 'new') {
+    return [...crumbs, { label: 'Add', link: null }];
+  }
+
+  if (action === 'edit') {
+    return [...crumbs, { label: id, link: null }, { label: 'Edit', link: null }];
+  }
+
+  return [...crumbs, { label: id, link: null }];
 }

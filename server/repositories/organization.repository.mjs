@@ -163,6 +163,9 @@ export function createJsonOrganizationRepository({ file, seed, employees, now = 
           ...department,
           manager: findEmployee(employeeRows, department.managerUsername),
           groupCount: groupCounts.get(department.id) ?? 0,
+          positionCount: data.positions.filter(
+            (position) => position.departmentId === department.id,
+          ).length,
           employeeCount: countEmployees(
             employeeRows,
             (employee) => employee.departmentId === department.id,
@@ -477,15 +480,22 @@ export function createJsonOrganizationRepository({ file, seed, employees, now = 
       return updated;
     },
 
-    async deletePosition(id) {
+    /**
+     * Deletes a job position. Positions are reusable by many employees, so a
+     * position in use is blocked unless the caller names a replacement; those
+     * employees are moved in the same call.
+     *
+     * @returns {Promise<{deleted: boolean, movedEmployees: number}>}
+     */
+    async deletePosition(id, { reassignTo = null } = {}) {
       const { data, employeeRows } = await snapshot();
       const position = data.positions.find((item) => item.id === id);
       if (!position) {
-        return { deleted: false, unassigned: 0 };
+        return { deleted: false, movedEmployees: 0 };
       }
 
       const assigned = employeeRows.filter((employee) => employee.jobPositionId === id);
-      if (assigned.length > 0) {
+      if (assigned.length > 0 && !reassignTo) {
         const error = new Error('position_in_use');
         error.details = { employees: assigned.length, positionId: id };
         throw error;
@@ -495,14 +505,23 @@ export function createJsonOrganizationRepository({ file, seed, employees, now = 
         ...current,
         positions: current.positions.filter((item) => item.id !== id),
       }));
-      return { deleted: true, unassigned: 0 };
+
+      let movedEmployees = 0;
+      if (assigned.length > 0) {
+        movedEmployees = await moveEmployees(
+          (employee) => employee.jobPositionId === id,
+          () => ({ jobPositionId: reassignTo }),
+        );
+      }
+
+      return { deleted: true, movedEmployees };
     },
 
     // --- Lookups for forms -------------------------------------------------
 
-    /** Flat lists used by the employee form, without aggregations. */
+    /** Flat lists used by the forms, without aggregations. */
     async options() {
-      const data = await store.read();
+      const { data, employeeRows } = await snapshot();
       return {
         departments: data.departments.map(({ id, code, name, status }) => ({
           id,
@@ -525,6 +544,15 @@ export function createJsonOrganizationRepository({ file, seed, employees, now = 
           departmentId,
           status,
         })),
+        // Manager / leader pickers. A name plus username is enough to choose.
+        employees: employeeRows
+          .map((employee) => ({
+            id: employee.username,
+            name: displayName(employee),
+            group: employee.group,
+            status: employee.status,
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
       };
     },
 
@@ -552,6 +580,15 @@ export function createJsonOrganizationRepository({ file, seed, employees, now = 
 
     async summary() {
       const { data, employeeRows } = await snapshot();
+      const groupCounts = new Map();
+      for (const group of data.groups) {
+        groupCounts.set(group.departmentId, (groupCounts.get(group.departmentId) ?? 0) + 1);
+      }
+      const positionCounts = new Map();
+      for (const position of data.positions) {
+        positionCounts.set(position.departmentId, (positionCounts.get(position.departmentId) ?? 0) + 1);
+      }
+
       return {
         totalDepartments: data.departments.length,
         totalGroups: data.groups.length,
@@ -565,6 +602,10 @@ export function createJsonOrganizationRepository({ file, seed, employees, now = 
             id: department.id,
             name: department.name,
             code: department.code,
+            status: department.status,
+            manager: findEmployee(employeeRows, department.managerUsername),
+            groupCount: groupCounts.get(department.id) ?? 0,
+            positionCount: positionCounts.get(department.id) ?? 0,
             employeeCount: countEmployees(
               employeeRows,
               (employee) => employee.departmentId === department.id,

@@ -1,0 +1,184 @@
+<div class="max-w-[980px]">
+  <div class="mb-5">
+    <h1 class="text-2xl font-bold tracking-tight text-ink">
+      {{ editing() ? 'Edit ' + resourceLabel : 'Add ' + resourceLabel }}
+    </h1>
+    <p class="mt-1 text-[13.5px] text-muted">
+      @if (editing()) {
+        Perbarui data {{ resourceLabel }}, lalu simpan perubahan.
+      } @else {
+        Tanda <span class="text-red-500">*</span> menandakan field wajib diisi.
+      }
+    </p>
+  </div>
+
+  @if (loadingRecord()) {
+    <div class="bg-white rounded-xl2 border border-line shadow-card p-8 text-[13px] text-muted">
+      Memuat data {{ resourceLabel }}…
+    </div>
+  } @else {
+    <form
+      class="bg-white rounded-xl2 border border-line shadow-card"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      novalidate
+    >
+      <div class="p-5 sm:p-6">
+        <div class="flex items-center gap-2 mb-5">
+          <span
+            class="w-6 h-6 rounded-lg bg-primary-50 text-primary grid place-items-center text-[11px] font-bold"
+            >1</span
+          >
+          <h2 class="text-[15px] font-semibold text-ink">Detail Information</h2>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-x-5 gap-y-4">
+          <div>
+            <label class="label" for="org-name">
+              {{ nameFieldLabel() }}
+              <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="org-name"
+              type="text"
+              class="field"
+              [class.field-invalid]="name.touched && (name.invalid || errorFor('name'))"
+              formControlName="name"
+              placeholder="cth. Engineering"
+              autocomplete="off"
+            />
+            @if (errorFor('name'); as message) {
+              <p class="error-text">{{ message }}</p>
+            } @else if (name.touched && name.invalid) {
+              <p class="error-text">Nama wajib diisi, minimal 2 karakter.</p>
+            }
+          </div>
+
+          <div>
+            <label class="label" for="org-code">Code <span class="text-red-500">*</span></label>
+            <input
+              id="org-code"
+              type="text"
+              class="field uppercase"
+              [class.field-invalid]="code.touched && (code.invalid || errorFor('code'))"
+              formControlName="code"
+              placeholder="cth. ENG"
+              autocomplete="off"
+            />
+            @if (errorFor('code'); as message) {
+              <p class="error-text">{{ message }}</p>
+            } @else if (code.touched && code.invalid) {
+              <p class="error-text">
+                2–16 karakter: huruf, angka, titik, minus, atau underscore.
+              </p>
+            } @else {
+              <p class="hint">Harus unik, otomatis diubah ke huruf besar.</p>
+            }
+          </div>
+
+          @if (showsDepartment()) {
+            <div>
+              <label class="label" for="org-department"
+                >Department <span class="text-red-500">*</span></label
+              >
+              <app-select
+                id="org-department"
+                formControlName="departmentId"
+                ariaLabel="Department"
+                placeholder="Pilih department"
+                searchPlaceholder="Cari department…"
+                [options]="departmentOptions()"
+                [searchable]="true"
+                [invalid]="departmentId.touched && (departmentId.invalid || !!errorFor('departmentId'))"
+              />
+              @if (errorFor('departmentId'); as message) {
+                <p class="error-text">{{ message }}</p>
+              } @else if (departmentId.touched && departmentId.invalid) {
+                <p class="error-text">Department wajib dipilih.</p>
+              }
+            </div>
+          }
+
+          @if (showsLevel()) {
+            <div>
+              <label class="label" for="org-level"
+                >Job Level <span class="text-red-500">*</span></label
+              >
+              <app-select
+                id="org-level"
+                formControlName="level"
+                ariaLabel="Job level"
+                placeholder="Pilih level"
+                [options]="levelOptions"
+                [invalid]="level.touched && level.invalid"
+              />
+              @if (level.touched && level.invalid) {
+                <p class="error-text">Job level wajib dipilih.</p>
+              }
+            </div>
+          }
+
+          @if (showsPerson()) {
+            <div>
+              <label class="label" for="org-person">{{ personLabel }}</label>
+              <app-select
+                id="org-person"
+                formControlName="person"
+                [ariaLabel]="personLabel"
+                [placeholder]="'Pilih ' + personLabel.toLowerCase()"
+                searchPlaceholder="Cari employee…"
+                [options]="personOptions()"
+                [searchable]="true"
+                [invalid]="!!errorFor(personErrorKey())"
+              />
+              @if (errorFor(personErrorKey()); as message) {
+                <p class="error-text">{{ message }}</p>
+              } @else {
+                <p class="hint">Opsional. Bisa diubah kapan saja.</p>
+              }
+            </div>
+          }
+
+          <div>
+            <label class="label" for="org-status">Status <span class="text-red-500">*</span></label>
+            <app-select
+              id="org-status"
+              formControlName="status"
+              ariaLabel="Status"
+              placeholder="Pilih status"
+              [options]="statusOptions"
+              [invalid]="status.touched && status.invalid"
+            />
+            @if (status.touched && status.invalid) {
+              <p class="error-text">Status wajib dipilih.</p>
+            }
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="label" for="org-description">Description</label>
+            <textarea
+              id="org-description"
+              class="field"
+              rows="3"
+              formControlName="description"
+              [placeholder]="'Deskripsi singkat ' + resourceLabel + '…'"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="px-5 sm:px-6 py-4 bg-slate-50/80 border-t border-line flex items-center justify-between gap-2 rounded-b-xl2"
+      >
+        <p class="text-[12px] text-muted"><span class="text-red-500">*</span> wajib diisi</p>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            <app-icon name="check" size="16" />
+            {{ submitting() ? 'Menyimpan…' : editing() ? 'Save Changes' : 'Save' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  }
+</div>

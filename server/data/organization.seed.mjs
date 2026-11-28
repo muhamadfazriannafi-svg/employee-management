@@ -321,14 +321,17 @@ export function positionForDepartment(departmentId, index) {
 }
 
 /**
- * Completes the seed with references to real employees (managers and leaders).
- *
- * The employee with the highest salary in the department / group is chosen, so
- * the result is stable for a given employee list.
+ * Completes the seed with references to real employees (managers and leaders)
+ * and with timestamps, so the overview's "Recent Changes" panel has data on a
+ * fresh install. Timestamps are relative to boot time and staggered per record.
  *
  * @param {Array<{username: string, group: string, basicSalary: number}>} employees
+ * @param {Date} [now]
  */
-export function buildOrganizationSeed(employees) {
+export function buildOrganizationSeed(employees, now = new Date()) {
+  const base = now.getTime();
+  const hoursAgo = (hours) => new Date(base - hours * 3_600_000).toISOString();
+
   const bestIn = (predicate) =>
     employees
       .filter(predicate)
@@ -345,21 +348,27 @@ export function buildOrganizationSeed(employees) {
   }
 
   return {
-    departments: DEPARTMENTS.map((department) => ({
+    departments: DEPARTMENTS.map((department, index) => ({
       ...department,
       managerUsername:
         bestIn((employee) => {
           const links = organizationLinksForGroup(employee.group);
           return links?.departmentId === department.id;
         }) ?? null,
+      createdAt: hoursAgo(2 + index * 5),
       updatedAt: null,
     })),
-    groups: GROUPS.map((group) => ({
+    groups: GROUPS.map((group, index) => ({
       ...group,
       leaderUsername: bestIn((employee) => employee.group === group.name) ?? null,
+      createdAt: hoursAgo(30 + index * 6),
       updatedAt: null,
     })),
-    positions: POSITIONS.map((position) => ({ ...position, updatedAt: null })),
+    positions: POSITIONS.map((position, index) => ({
+      ...position,
+      createdAt: hoursAgo(100 + index * 8),
+      updatedAt: null,
+    })),
   };
 }
 

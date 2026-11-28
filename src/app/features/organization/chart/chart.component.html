@@ -1,0 +1,214 @@
+<div class="max-w-[1100px]">
+  <div class="flex flex-col sm:flex-row sm:items-end gap-4 mb-5">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-ink">Organization Chart</h1>
+      <p class="mt-1 text-[13.5px] text-muted">
+        Struktur perusahaan dari department, group, sampai employee.
+      </p>
+    </div>
+    <div class="sm:ml-auto flex items-center gap-2">
+      <button type="button" class="btn btn-ghost btn-sm" (click)="expandAll()">
+        <app-icon name="chevron-down" size="15" />
+        Expand all
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="collapseAll()">
+        <app-icon name="chevron-right" size="15" />
+        Collapse all
+      </button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="mb-5 p-4 rounded-xl2 bg-[#FEF2F2] border border-[#FECACA] text-[13px] text-[#991B1B]">
+      {{ error() }}
+      <button type="button" class="font-semibold underline ml-1" (click)="load()">Coba lagi</button>
+    </div>
+  }
+
+  @if (loading() && !chart()) {
+    <p class="text-[13px] text-muted">Memuat organization chart…</p>
+  } @else {
+    @if (chart(); as data) {
+      <!-- Company -->
+      <div
+        class="rounded-xl2 border border-primary/20 bg-gradient-to-br from-primary-50 to-white shadow-card p-4 sm:p-5 flex items-center gap-3"
+      >
+        <span class="w-11 h-11 rounded-xl bg-primary text-white grid place-items-center shrink-0">
+          <app-icon name="building" size="20" />
+        </span>
+        <div class="min-w-0">
+          <p class="text-[10.5px] uppercase tracking-wide text-faint font-semibold">Company</p>
+          <h2 class="text-[17px] font-bold text-ink truncate">{{ data.company }}</h2>
+          <p class="text-[12px] text-muted">
+            {{ categoryCounts().departments }} departments · {{ categoryCounts().groups }} groups ·
+            {{ data.totalEmployees }} employees
+          </p>
+        </div>
+      </div>
+
+      <!-- Departments -->
+      <ul class="mt-4 space-y-3">
+        @for (department of departments(); track department.id) {
+          <li class="bg-white rounded-xl2 border border-line shadow-card overflow-hidden">
+            <!-- Department row -->
+            <div class="flex items-center gap-3 p-3 sm:p-4">
+              <button
+                type="button"
+                class="w-8 h-8 rounded-lg grid place-items-center shrink-0 transition-colors"
+                [class]="
+                  isDepartmentOpen(department.id)
+                    ? 'bg-primary-50 text-primary'
+                    : 'bg-slate-100 text-muted'
+                "
+                [attr.aria-expanded]="isDepartmentOpen(department.id)"
+                [attr.aria-label]="'Buka department ' + department.name"
+                (click)="toggleDepartment(department.id)"
+              >
+                <app-icon
+                  name="chevron-down"
+                  size="15"
+                  class="transition-transform"
+                  [class.-rotate-90]="!isDepartmentOpen(department.id)"
+                />
+              </button>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    class="text-[14px] font-semibold text-ink hover:text-primary transition-colors truncate"
+                    (click)="toggleDepartment(department.id)"
+                  >
+                    {{ department.name }}
+                  </button>
+                  <code class="text-[10.5px] text-faint bg-slate-100 px-1 rounded">{{
+                    department.code
+                  }}</code>
+                  @if (department.status !== 'Active') {
+                    <span class="text-[10.5px] font-semibold text-muted bg-slate-100 px-1.5 rounded">
+                      {{ department.status }}
+                    </span>
+                  }
+                </div>
+                <p class="text-[11.5px] text-faint truncate">
+                  Manager:
+                  {{ department.manager ? department.manager.firstName + ' ' + department.manager.lastName : 'belum ditentukan' }}
+                  · {{ groupSummary(department) }}
+                </p>
+              </div>
+
+              <span
+                class="hidden sm:inline-flex h-7 items-center px-2.5 rounded-full bg-slate-100 text-[11.5px] font-semibold text-muted tabular-nums"
+              >
+                {{ department.totalEmployees }} employees
+              </span>
+
+              <a
+                [routerLink]="['/organization/departments']"
+                [queryParams]="{ open: department.id }"
+                class="icon-btn text-muted hover:bg-slate-100"
+                [attr.aria-label]="'Detail department ' + department.name"
+                title="Department detail"
+              >
+                <app-icon name="eye" size="15" />
+              </a>
+            </div>
+
+            <!-- Groups -->
+            @if (isDepartmentOpen(department.id)) {
+              <div class="border-t border-line bg-slate-50/50 p-3 sm:p-4 sm:pl-14">
+                @for (group of department.groups; track group.id) {
+                  <div class="mb-2 last:mb-0">
+                    <div
+                      class="bg-white rounded-xl2 border border-line flex items-center gap-2.5 px-3 py-2.5"
+                    >
+                      <button
+                        type="button"
+                        class="w-7 h-7 rounded-lg grid place-items-center shrink-0"
+                        [class]="
+                          isGroupOpen(group.id)
+                            ? 'bg-[#ECFDF3] text-[#047857]'
+                            : 'bg-slate-100 text-muted'
+                        "
+                        [attr.aria-expanded]="isGroupOpen(group.id)"
+                        [attr.aria-label]="'Buka group ' + group.name"
+                        (click)="toggleGroup(group.id)"
+                      >
+                        <app-icon
+                          name="chevron-down"
+                          size="14"
+                          class="transition-transform"
+                          [class.-rotate-90]="!isGroupOpen(group.id)"
+                        />
+                      </button>
+
+                      <div class="min-w-0 flex-1">
+                        <button
+                          type="button"
+                          class="text-[12.5px] font-semibold text-ink hover:text-primary transition-colors truncate block text-left"
+                          (click)="toggleGroup(group.id)"
+                        >
+                          {{ group.name }}
+                        </button>
+                        <p class="text-[11px] text-faint truncate">
+                          Leader:
+                          {{ group.leader ? group.leader.firstName + ' ' + group.leader.lastName : 'belum ditentukan' }}
+                        </p>
+                      </div>
+
+                      <span class="text-[11.5px] text-muted tabular-nums whitespace-nowrap"
+                        >{{ group.totalEmployees }} employees</span
+                      >
+                    </div>
+
+                    <!-- Employees -->
+                    @if (isGroupOpen(group.id)) {
+                      <div class="mt-2 ml-3 sm:ml-9 pl-3 border-l-2 border-line">
+                        @for (employee of group.employees; track employee.username) {
+                          <a
+                            [routerLink]="['/employees', employee.username]"
+                            class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-white transition-colors"
+                          >
+                            <app-avatar
+                              size="xs"
+                              [name]="employee.firstName + ' ' + employee.lastName"
+                            />
+                            <span class="text-[12px] font-medium text-ink truncate">
+                              {{ employee.firstName }} {{ employee.lastName }}
+                            </span>
+                            <span class="text-[11px] text-faint truncate hidden sm:inline">
+                              {{ employee.position ?? 'Tanpa job position' }}
+                            </span>
+                            @if (employee.status !== 'Active') {
+                              <span class="text-[10px] text-muted bg-slate-100 px-1 rounded ml-auto">
+                                {{ employee.status }}
+                              </span>
+                            }
+                          </a>
+                        } @empty {
+                          <p class="text-[11.5px] text-faint py-1.5">
+                            Belum ada employee di group ini.
+                          </p>
+                        }
+                      </div>
+                    }
+                  </div>
+                } @empty {
+                  <p class="text-[12px] text-faint py-2">
+                    Department ini belum memiliki group.
+                  </p>
+                }
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="bg-white rounded-xl2 border border-line shadow-card">
+            <p class="p-8 text-center text-[13px] text-muted">
+              Belum ada department untuk ditampilkan.
+            </p>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

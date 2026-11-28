@@ -11,7 +11,11 @@ export const EMPLOYEE_GROUPS = [
   'Customer Support',
 ] as const;
 
-export type EmployeeGroup = (typeof EMPLOYEE_GROUPS)[number];
+/**
+ * Group names are data now (Organization module), so the union is kept only as
+ * the default seed list. The employee form loads the live names from the BFF.
+ */
+export type EmployeeGroup = string;
 
 export const EMPLOYEE_STATUSES = ['Active', 'Inactive', 'Probation'] as const;
 export type EmployeeStatus = (typeof EMPLOYEE_STATUSES)[number];
@@ -27,6 +31,13 @@ export interface Employee {
   status: EmployeeStatus;
   group: EmployeeGroup;
   description: string;
+  /**
+   * Organization links, filled by the BFF from `group`. Optional so the
+   * assessment fields above stay the only required ones.
+   */
+  departmentId?: string | null;
+  groupId?: string | null;
+  jobPositionId?: string | null;
 }
 
 export type SortColumn = 'username' | 'name' | 'birthDate' | 'basicSalary';
@@ -35,7 +46,7 @@ export type SortDirection = 'asc' | 'desc';
 export interface EmployeeQuery {
   username: string;
   /** Selected groups; empty means "all groups". */
-  groups: EmployeeGroup[];
+  groups: string[];
   status: string;
   sort: SortColumn;
   dir: SortDirection;

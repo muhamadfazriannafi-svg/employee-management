@@ -11,13 +11,13 @@ import { Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  EMPLOYEE_GROUPS,
   EMPLOYEE_STATUSES,
   Employee,
   EmployeeGroup,
   SortColumn,
 } from '../../../core/models/employee';
 import { EmployeeService } from '../../../core/services/employee.service';
+import { OrganizationService } from '../../../core/services/organization.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import {
   EmployeeExportService,
@@ -46,6 +46,7 @@ import { IdrPipe, LongDatePipe } from '../../../shared/pipes/format.pipes';
 })
 export class EmployeeListComponent {
   private readonly employeeService = inject(EmployeeService);
+  private readonly organization = inject(OrganizationService);
   private readonly toast = inject(ToastService);
   private readonly notifications = inject(NotificationService);
   private readonly exporter = inject(EmployeeExportService);
@@ -53,14 +54,13 @@ export class EmployeeListComponent {
 
   private readonly usernameChanges = new Subject<string>();
 
-  readonly groups = EMPLOYEE_GROUPS;
+  readonly groups = this.organization.groupNames;
   readonly statuses = EMPLOYEE_STATUSES;
   readonly pageSizeOptions = [5, 10, 25, 50, 100];
 
-  readonly groupOptions: SelectOption[] = EMPLOYEE_GROUPS.map((group) => ({
-    value: group,
-    label: group,
-  }));
+  readonly groupOptions = computed<SelectOption[]>(() =>
+    this.organization.groupNames().map((group) => ({ value: group, label: group })),
+  );
 
   readonly statusOptions: SelectOption[] = [
     { value: '', label: 'All status' },
@@ -127,6 +127,9 @@ export class EmployeeListComponent {
   });
 
   constructor() {
+    // The group filter is data from the Organization module.
+    void this.organization.loadOptions();
+
     this.usernameChanges
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((value) => this.employeeService.updateQuery({ username: value }));

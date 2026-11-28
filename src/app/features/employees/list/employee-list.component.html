@@ -116,7 +116,7 @@
           ariaLabel="Filter berdasarkan group (bisa pilih lebih dari satu)"
           placeholder="All groups"
           searchPlaceholder="Cari group…"
-          [options]="groupOptions"
+          [options]="groupOptions()"
           [searchable]="true"
           [multiple]="true"
           [values]="query().groups"

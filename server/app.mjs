@@ -667,14 +667,24 @@ export function createBff({
           throw new HttpError(404, 'not_found', `Job position "${id}" tidak ditemukan.`);
         }
 
+        const { reassignTo } = parseReassign(await readOptionalJson(req));
+
+        if (reassignTo !== null) {
+          const target = options.positions.find((item) => item.id === reassignTo);
+          if (!target || target.id === id) {
+            throw new HttpError(422, 'invalid_reassign_target', 'Job position tujuan tidak valid.');
+          }
+        }
+
+        let result;
         try {
-          await organization.deletePosition(id);
+          result = await organization.deletePosition(id, { reassignTo });
         } catch (error) {
           if (error.message === 'position_in_use') {
             throw new HttpError(
               409,
               'position_in_use',
-              `Job position "${existing.name}" masih dipakai oleh ${error.details.employees} employee.`,
+              `Job position "${existing.name}" masih dipakai oleh ${error.details.employees} employee. Pilih job position tujuan untuk memindahkannya.`,
               error.details,
             );
           }
@@ -684,10 +694,13 @@ export function createBff({
         hub.publish({
           tone: 'danger',
           title: 'Job position dihapus',
-          message: `${existing.name} (${existing.code})`,
+          message:
+            result.movedEmployees > 0
+              ? `${existing.name} dihapus, ${result.movedEmployees} employee dipindahkan.`
+              : `${existing.name} (${existing.code})`,
         });
         log(`org: delete position ${id}`);
-        return sendJson(res, 200, { deleted: true });
+        return sendJson(res, 200, result);
       }
     }
 

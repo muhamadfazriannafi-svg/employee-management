@@ -29,7 +29,12 @@ export type IconName =
   | 'alert'
   | 'download'
   | 'sheet'
-  | 'file';
+  | 'file'
+  | 'building'
+  | 'briefcase'
+  | 'sitemap'
+  | 'chevron-down'
+  | 'layers';
 
 /**
  * A single SVG primitive belonging to an icon.
@@ -151,6 +156,25 @@ const ICONS: Record<IconName, readonly IconShape[]> = {
   file: [
     { kind: 'path', d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' },
     { kind: 'path', d: 'M14 2v6h6M9 13h6M9 17h6' },
+  ],
+  building: [
+    { kind: 'rect', x: '4', y: '3', width: '16', height: '18', rx: '1.5' },
+    { kind: 'path', d: 'M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3' },
+  ],
+  briefcase: [
+    { kind: 'rect', x: '3', y: '7', width: '18', height: '13', rx: '2' },
+    { kind: 'path', d: 'M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18' },
+  ],
+  sitemap: [
+    { kind: 'rect', x: '9', y: '2', width: '6', height: '5', rx: '1' },
+    { kind: 'rect', x: '2', y: '17', width: '6', height: '5', rx: '1' },
+    { kind: 'rect', x: '16', y: '17', width: '6', height: '5', rx: '1' },
+    { kind: 'path', d: 'M12 7v4M5 17v-3h14v3' },
+  ],
+  'chevron-down': [{ kind: 'path', d: 'm6 9 6 6 6-6' }],
+  layers: [
+    { kind: 'path', d: 'm12 2 9 5-9 5-9-5z' },
+    { kind: 'path', d: 'm3 12 9 5 9-5M3 17l9 5 9-5' },
   ],
 };
 

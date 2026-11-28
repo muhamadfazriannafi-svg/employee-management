@@ -52,6 +52,48 @@
               >Soon</span
             >
           </span>
+        } @else if (item.children) {
+          <div>
+            <button
+              type="button"
+              class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm transition-colors"
+              [class]="
+                organizationOpen()
+                  ? 'text-ink font-medium bg-slate-50'
+                  : 'text-slate-600 hover:bg-slate-50'
+              "
+              [attr.aria-expanded]="organizationOpen()"
+              aria-controls="nav-organization"
+              (click)="toggleOrganization()"
+            >
+              <app-icon [name]="item.icon" />
+              {{ item.label }}
+              <app-icon
+                name="chevron-down"
+                size="15"
+                class="ml-auto text-faint transition-transform"
+                [class.-rotate-90]="!organizationOpen()"
+              />
+            </button>
+
+            @if (organizationOpen()) {
+              <ul id="nav-organization" class="mt-1 ml-[22px] pl-3 border-l border-line space-y-0.5">
+                @for (child of item.children; track child.link) {
+                  <li>
+                    <a
+                      [routerLink]="child.link"
+                      routerLinkActive="bg-primary-50 text-primary font-semibold"
+                      class="flex items-center gap-2 px-2.5 py-2 rounded-lg text-[13px] text-slate-600 hover:bg-slate-50 transition-colors"
+                      (click)="closeDrawer()"
+                    >
+                      <app-icon [name]="child.icon" size="15" />
+                      {{ child.label }}
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
         } @else {
           <a
             [routerLink]="item.link"

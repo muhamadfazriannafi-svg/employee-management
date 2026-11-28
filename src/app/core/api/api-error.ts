@@ -39,3 +39,17 @@ export function apiFieldErrors(error: unknown): Record<string, string> {
   }
   return {};
 }
+
+/**
+ * Machine-readable error code (`department_in_use`, `duplicate_username`, …).
+ *
+ * The delete flows use it to tell "blocked by children" apart from a plain
+ * failure, so they can offer a reassignment instead of just showing an error.
+ */
+export function apiErrorCode(error: unknown): string | null {
+  if (error instanceof HttpErrorResponse) {
+    const body = error.error as ApiErrorBody | null;
+    return body?.error?.code ?? null;
+  }
+  return null;
+}

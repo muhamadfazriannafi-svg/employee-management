@@ -284,6 +284,18 @@ body {
     border-radius: 99px;
     background: currentColor;
   }
+
+  /* Table cells: one place for the data-table rhythm */
+  .table-th {
+    padding: 10px 16px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .table-td {
+    padding: 11px 16px;
+    vertical-align: middle;
+  }
 }
 
 /* ============================================================

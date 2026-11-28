@@ -2,13 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  EMPLOYEE_GROUPS,
   EMPLOYEE_STATUSES,
   Employee,
-  EmployeeGroup,
   EmployeeStatus,
 } from '../../../core/models/employee';
 import { EmployeeService } from '../../../core/services/employee.service';
+import { OrganizationService } from '../../../core/services/organization.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { apiErrorMessage } from '../../../core/api/api-error';
 import { ToastService } from '../../../shared/components/toast/toast.component';
@@ -33,6 +32,7 @@ function todayIso(): string {
 export class AddEmployeeComponent {
   private readonly fb = inject(FormBuilder);
   private readonly employeeService = inject(EmployeeService);
+  private readonly organization = inject(OrganizationService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
@@ -44,7 +44,7 @@ export class AddEmployeeComponent {
   /** Editing is enabled when the route carries a `:username` param. */
   readonly editing = computed(() => this.originalUsername() !== null);
 
-  readonly groups = EMPLOYEE_GROUPS;
+  readonly groups = this.organization.groupNames;
   readonly statuses = EMPLOYEE_STATUSES;
   readonly maxBirthDate = todayIso();
 
@@ -57,14 +57,29 @@ export class AddEmployeeComponent {
     basicSalary: ['', [Validators.required, Validators.pattern(/^\d+$/)]],
     status: ['', [Validators.required]],
     group: ['', [Validators.required]],
+    jobPositionId: [''],
     description: ['', [Validators.required]],
   });
 
   // --- Dropdown options for the shared <app-select> ---
-  readonly groupOptions: SelectOption[] = EMPLOYEE_GROUPS.map((group) => ({
-    value: group,
-    label: group,
-  }));
+  readonly groupOptions = computed<SelectOption[]>(() =>
+    this.organization.groupNames().map((group) => ({ value: group, label: group })),
+  );
+
+  /** Mirrors the group control so `positionOptions` reacts to the selection. */
+  private readonly selectedGroup = signal('');
+
+  /** Positions of the selected group's department. */
+  readonly positionOptions = computed<SelectOption[]>(() => {
+    const groupName = this.selectedGroup();
+    const group = this.organization.options().groups.find((item) => item.name === groupName);
+    if (!group) {
+      return [];
+    }
+    return this.organization
+      .positionsOf(group.departmentId)
+      .map((position) => ({ value: position.id, label: position.name }));
+  });
 
   readonly statusOptions: SelectOption[] = EMPLOYEE_STATUSES.map((status) => ({
     value: status,
@@ -82,6 +97,10 @@ export class AddEmployeeComponent {
   readonly salaryDisplay = signal('');
 
   constructor() {
+    // Group names and job positions come from the Organization module, so the
+    // employee form can only point at records that really exist.
+    void this.organization.loadOptions();
+
     const username = this.route.snapshot.paramMap.get('username');
     if (username) {
       this.loadingRecord.set(true);
@@ -90,6 +109,16 @@ export class AddEmployeeComponent {
 
     this.form.statusChanges.subscribe(() => this.canSubmit.set(this.form.valid));
     this.canSubmit.set(this.form.valid);
+
+    // A position belongs to a department; switching group clears a position
+    // that is no longer valid for the new department.
+    this.form.controls.group.valueChanges.subscribe((groupName) => {
+      this.selectedGroup.set(groupName);
+      const allowed = this.positionOptions().map((option) => option.value);
+      if (!allowed.includes(this.form.controls.jobPositionId.value)) {
+        this.form.controls.jobPositionId.setValue('');
+      }
+    });
   }
 
   private async loadForEdit(username: string): Promise<void> {
@@ -113,6 +142,7 @@ export class AddEmployeeComponent {
       basicSalary: String(employee.basicSalary),
       status: employee.status,
       group: employee.group,
+      jobPositionId: employee.jobPositionId ?? '',
       description: employee.description,
     });
     this.form.markAsPristine();
@@ -143,6 +173,9 @@ export class AddEmployeeComponent {
   }
   get group() {
     return this.form.controls.group;
+  }
+  get jobPositionId() {
+    return this.form.controls.jobPositionId;
   }
   get description() {
     return this.form.controls.description;
@@ -182,7 +215,10 @@ export class AddEmployeeComponent {
       birthDate: value.birthDate,
       basicSalary: Number(value.basicSalary),
       status: value.status as EmployeeStatus,
-      group: value.group as EmployeeGroup,
+      group: value.group,
+      // Optional: the BFF resolves departmentId/groupId from the group, and
+      // keeps this position only when it belongs to that department.
+      jobPositionId: value.jobPositionId || null,
       description: value.description.trim(),
     };
 

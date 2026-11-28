@@ -1,0 +1,318 @@
+<div class="max-w-[1400px]">
+  <div class="flex flex-col sm:flex-row sm:items-end gap-4 mb-5">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-ink">Job Positions</h1>
+      <p class="mt-1 text-[13.5px] text-muted">
+        Daftar jabatan yang bisa dipakai oleh banyak employee sekaligus.
+      </p>
+    </div>
+    <div class="sm:ml-auto flex items-center gap-2">
+      <span
+        class="hidden sm:flex items-center gap-2 h-9 px-3 rounded-lg bg-white border border-line text-[12px] text-muted"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+        {{ table().total }} positions
+      </span>
+      <button type="button" class="btn btn-primary" (click)="add()">
+        <app-icon name="plus" size="16" />
+        Add Job Position
+      </button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl2 border border-line shadow-card overflow-hidden">
+    <app-list-toolbar
+      searchPlaceholder="Search name or code…"
+      searchAriaLabel="Cari job position berdasarkan nama atau kode"
+      [searchValue]="searchInput()"
+      [size]="query().size"
+      [pageSizeOptions]="pageSizeOptions"
+      [canReset]="canReset()"
+      (searchValueChange)="onSearch($event)"
+      (sizeChange)="onSizeChange($event)"
+      (reset)="resetFilters()"
+    >
+      <div class="flex-1 min-w-[170px]">
+        <app-select
+          ariaLabel="Filter berdasarkan department"
+          placeholder="All departments"
+          searchPlaceholder="Cari department…"
+          [options]="departmentFilterOptions()"
+          [searchable]="true"
+          [value]="query().departmentId || null"
+          (valueChange)="onDepartmentFilter($any($event) ?? '')"
+        />
+      </div>
+      <div class="w-full xl:w-[150px]">
+        <app-select
+          ariaLabel="Filter berdasarkan status"
+          placeholder="All status"
+          [options]="statusOptions"
+          [value]="query().status || null"
+          (valueChange)="onStatusChange($any($event) ?? '')"
+        />
+      </div>
+    </app-list-toolbar>
+
+    @if (error()) {
+      <div class="p-4 bg-[#FEF2F2] border-b border-[#FECACA] text-[13px] text-[#991B1B]">
+        {{ error() }}
+        <button type="button" class="font-semibold underline ml-1" (click)="resetFilters()">
+          Coba lagi
+        </button>
+      </div>
+    }
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-[13px]">
+        <thead class="bg-slate-50/80 border-b border-line">
+          <tr>
+            <th class="table-th">
+              <app-sort-header
+                column="name"
+                label="Position"
+                [active]="isSorted('name')"
+                [dir]="sortIcon('name')"
+                (sort)="onSort($event)"
+              />
+            </th>
+            <th class="table-th">
+              <app-sort-header
+                column="code"
+                label="Code"
+                [active]="isSorted('code')"
+                [dir]="sortIcon('code')"
+                (sort)="onSort($event)"
+              />
+            </th>
+            <th class="table-th">
+              <app-sort-header
+                column="level"
+                label="Level"
+                [active]="isSorted('level')"
+                [dir]="sortIcon('level')"
+                (sort)="onSort($event)"
+              />
+            </th>
+            <th class="table-th text-[11px] font-semibold text-faint uppercase tracking-wide">
+              Department
+            </th>
+            <th class="table-th text-[11px] font-semibold text-faint uppercase tracking-wide">
+              Employees
+            </th>
+            <th class="table-th">
+              <app-sort-header
+                column="status"
+                label="Status"
+                [active]="isSorted('status')"
+                [dir]="sortIcon('status')"
+                (sort)="onSort($event)"
+              />
+            </th>
+            <th class="table-th text-right text-[11px] font-semibold text-faint uppercase tracking-wide">
+              Actions
+            </th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-100">
+          @if (loading() && table().rows.length === 0) {
+            <tr>
+              <td colspan="7" class="px-4 py-16 text-center text-[13px] text-muted">
+                Memuat data job position…
+              </td>
+            </tr>
+          } @else {
+            @for (row of table().rows; track row.id) {
+              <tr class="hover:bg-slate-50/60 transition-colors">
+                <td class="table-td">
+                  <button
+                    type="button"
+                    class="flex items-center gap-3 text-left group"
+                    (click)="openDrawer(row.id)"
+                  >
+                    <span
+                      class="w-8 h-8 rounded-lg bg-[#F5F3FF] text-[#6D28D9] grid place-items-center shrink-0"
+                    >
+                      <app-icon name="briefcase" size="15" />
+                    </span>
+                    <span
+                      class="font-semibold text-ink truncate group-hover:text-primary transition-colors"
+                      >{{ row.name }}</span
+                    >
+                  </button>
+                </td>
+
+                <td class="table-td">
+                  <code class="text-[12px] font-semibold text-muted bg-slate-100 px-1.5 py-0.5 rounded">{{
+                    row.code
+                  }}</code>
+                </td>
+
+                <td class="table-td">
+                  <span
+                    class="inline-flex h-6 items-center px-2 rounded-full text-[11.5px] font-semibold"
+                    [class]="levelTone(row.level)"
+                    >{{ row.level }}</span
+                  >
+                </td>
+
+                <td class="table-td">
+                  <span class="text-[12.5px] text-ink">{{ row.department?.name ?? '—' }}</span>
+                </td>
+
+                <td class="table-td text-ink tabular-nums font-medium">{{ row.employeeCount }}</td>
+
+                <td class="table-td">
+                  <app-status-chip [status]="row.status" />
+                </td>
+
+                <td class="table-td">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <button
+                      type="button"
+                      class="icon-btn text-muted bg-slate-50 hover:bg-slate-100"
+                      [attr.aria-label]="'Lihat detail ' + row.name"
+                      title="Detail"
+                      (click)="openDrawer(row.id)"
+                    >
+                      <app-icon name="eye" size="15" />
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-btn text-[#B45309] bg-[#FEF3C7]/70 hover:bg-[#FEF3C7]"
+                      [attr.aria-label]="'Edit ' + row.name"
+                      title="Edit"
+                      (click)="edit(row.id)"
+                    >
+                      <app-icon name="edit" size="15" />
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-btn text-[#DC2626] bg-[#FEF2F2] hover:bg-[#FEE2E2]"
+                      [attr.aria-label]="'Delete ' + row.name"
+                      title="Delete"
+                      (click)="requestDeleteRow(row)"
+                    >
+                      <app-icon name="trash" size="15" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7">
+                  <app-empty-state
+                    icon="briefcase"
+                    title="Tidak ada job position"
+                    message="Belum ada job position yang cocok dengan filter. Ubah kata kunci atau tambah job position baru."
+                    actionLabel="Reset filter"
+                    (action)="resetFilters()"
+                  />
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination
+      label="positions"
+      [page]="table().page"
+      [pageCount]="table().pageCount"
+      [total]="table().total"
+      [size]="table().size"
+      (pageChange)="goToPage($event)"
+    />
+  </div>
+</div>
+
+<app-drawer
+  [open]="drawerOpen()"
+  [title]="detail()?.position?.name ?? 'Job Position'"
+  [subtitle]="detail()?.position?.department?.name ?? ''"
+  (closed)="closeDrawer()"
+>
+  @if (drawerLoading() || !detail()) {
+    <p class="text-[13px] text-muted">Memuat detail job position…</p>
+  } @else {
+    @if (detail(); as data) {
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-xl2 border border-line p-3">
+          <p class="text-[11px] text-faint uppercase tracking-wide">Employees</p>
+          <p class="text-[18px] font-bold text-ink tabular-nums">{{ data.totalEmployees }}</p>
+        </div>
+        <div class="rounded-xl2 border border-line p-3">
+          <p class="text-[11px] text-faint uppercase tracking-wide">Level</p>
+          <p class="text-[18px] font-bold text-ink">{{ data.position.level }}</p>
+        </div>
+      </div>
+
+      <div class="mt-4 rounded-xl2 border border-line divide-y divide-slate-100">
+        <div class="px-3 py-2.5 flex items-center justify-between gap-3">
+          <span class="text-[12.5px] text-muted">Code</span>
+          <span class="text-[12.5px] font-medium text-ink">{{ data.position.code }}</span>
+        </div>
+        <div class="px-3 py-2.5 flex items-center justify-between gap-3">
+          <span class="text-[12.5px] text-muted">Department</span>
+          <span class="text-[12.5px] font-medium text-ink text-right">
+            {{ data.position.department?.name ?? '—' }}
+          </span>
+        </div>
+        <div class="px-3 py-2.5 flex items-center justify-between gap-3">
+          <span class="text-[12.5px] text-muted">Status</span>
+          <app-status-chip [status]="data.position.status" />
+        </div>
+        <div class="px-3 py-2.5">
+          <span class="text-[12.5px] text-muted">Description</span>
+          <p class="mt-1 text-[12.5px] text-ink leading-relaxed">
+            {{ data.position.description || '—' }}
+          </p>
+        </div>
+      </div>
+
+      <h3 class="mt-5 mb-2 text-[13px] font-semibold text-ink">
+        Employees <span class="text-faint font-normal">({{ data.totalEmployees }})</span>
+      </h3>
+      <ul class="space-y-2">
+        @for (employee of data.employees.slice(0, 15); track employee.username) {
+          <li class="flex items-center gap-2.5">
+            <app-avatar size="xs" [name]="employee.firstName + ' ' + employee.lastName" />
+            <div class="min-w-0 flex-1">
+              <p class="text-[12.5px] font-medium text-ink truncate">
+                {{ employee.firstName }} {{ employee.lastName }}
+              </p>
+              <p class="text-[11.5px] text-faint truncate">{{ employee.group }}</p>
+            </div>
+            <span class="text-[12px] text-muted tabular-nums shrink-0">{{
+              employee.basicSalary | idr
+            }}</span>
+          </li>
+        } @empty {
+          <li class="text-[12.5px] text-faint">Belum ada employee di posisi ini.</li>
+        }
+      </ul>
+      @if (data.totalEmployees > 15) {
+        <p class="mt-2 text-[11.5px] text-faint">
+          Menampilkan 15 dari {{ data.totalEmployees }} employee.
+        </p>
+      }
+    }
+  }
+</app-drawer>
+
+<app-delete-dialog
+  [open]="deleteOpen()"
+  [title]="deleteTitle()"
+  [message]="deleteMessage()"
+  [blocked]="deleteBlocked()"
+  [countLabel]="pendingDelete()?.countLabel ?? 'data'"
+  targetLabel="job position"
+  [target]="reassignTarget()"
+  [reassignOptions]="reassignOptions()"
+  [busy]="deleting()"
+  (targetChange)="reassignTarget.set($event)"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+/>
