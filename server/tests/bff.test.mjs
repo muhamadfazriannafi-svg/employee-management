@@ -407,3 +407,25 @@ describe('BFF static serving', () => {
     assert.equal(await bff.rawStatus('/assets/../../package.json'), 404);
   });
 });
+
+describe('BFF startup', () => {
+  test('reports a busy port instead of crashing on the WebSocket hub', async () => {
+    const { createServer } = await import('node:http');
+    const blocker = createServer();
+    await new Promise((resolvePromise) => blocker.listen(0, '127.0.0.1', resolvePromise));
+    const { port } = /** @type {import('node:net').AddressInfo} */ (blocker.address());
+
+    const dir = await mkdtemp(join(tmpdir(), 'bff-busy-'));
+    const bff = createBff({ dataFile: join(dir, 'employees.json'), quiet: true });
+
+    try {
+      // `ws` used to re-emit the HTTP server's EADDRINUSE as an unhandled
+      // `error` event, which killed the process before this rejection returned.
+      await assert.rejects(bff.listen(port), { code: 'EADDRINUSE' });
+    } finally {
+      await new Promise((resolvePromise) => blocker.close(resolvePromise));
+      await bff.close().catch(() => {});
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});

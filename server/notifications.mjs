@@ -28,6 +28,11 @@ export function createNotificationHub({ server, path = '/api/notifications' }) {
 
   const wss = new WebSocketServer({ server, path });
 
+  // `ws` re-emits HTTP server errors (e.g. EADDRINUSE) as its own `error`
+  // events. The HTTP server already reports those to the caller of `listen()`,
+  // so swallow the duplicate here instead of crashing the process.
+  wss.on('error', () => {});
+
   function send(socket, payload) {
     if (socket.readyState === socket.OPEN) {
       socket.send(JSON.stringify(payload));

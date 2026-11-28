@@ -343,6 +343,27 @@ npm run build     # hasil ke dist/employee-management/browser
 npm run start:bff # BFF menyajikan API + file statis di http://localhost:4300
 ```
 
+### Troubleshooting
+
+**`404 Cannot POST /api/auth/login`**
+
+Pesan ini datang dari **dev server Angular**, bukan dari BFF — artinya request
+`/api/...` tidak diproxy. Biasanya karena `ng serve` yang sedang berjalan sudah
+hidup sebelum `proxy.conf.json` ada. Hentikan proses itu (Ctrl+C) lalu jalankan
+ulang `npm start`. Pastikan juga membuka URL yang dicetak oleh `npm start`
+(default `http://localhost:4200`) dan tidak ada `ng serve` lain yang menempati
+port tersebut.
+
+**`Port 4300 is already in use`**
+
+Sudah ada BFF lain di port itu. `npm start` akan memakai BFF yang sudah berjalan
+dan tetap menyalakan `ng serve`, jadi aplikasi tetap bisa dipakai. Untuk memakai
+BFF baru, hentikan proses lama atau jalankan dengan port lain:
+
+```bash
+BFF_PORT=4400 npm start
+```
+
 ### Script
 
 ```bash
@@ -458,7 +479,7 @@ src/
 ## ✅ Testing
 
 ```bash
-npm run test:server          # 22 integration test BFF
+npm run test:server          # 23 integration test BFF
 npm test -- --watch=false    # 31 unit test Angular
 npm run build                # memastikan bundle produksi tetap valid
 ```
