@@ -1,0 +1,232 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import {
+  EMPLOYEE_GROUPS,
+  EMPLOYEE_STATUSES,
+  Employee,
+  EmployeeGroup,
+  EmployeeStatus,
+} from '../../../core/models/employee';
+import { EmployeeService } from '../../../core/services/employee.service';
+import { ToastService } from '../../../shared/components/toast/toast.component';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { DatePickerComponent } from '../../../shared/components/date-picker/date-picker.component';
+import { SelectComponent, SelectOption } from '../../../shared/components/select/select.component';
+
+/** yyyy-MM-dd for today, used as the datepicker max value. */
+function todayIso(): string {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+@Component({
+  selector: 'app-add-employee',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, IconComponent, DatePickerComponent, SelectComponent],
+  templateUrl: './add-employee.component.html',
+})
+export class AddEmployeeComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly employeeService = inject(EmployeeService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly toast = inject(ToastService);
+
+  /** Username of the record being edited; `null` means "create" mode. */
+  readonly originalUsername = signal<string | null>(null);
+
+  /** Editing is enabled when the route carries a `:username` param. */
+  readonly editing = computed(() => this.originalUsername() !== null);
+
+  readonly groups = EMPLOYEE_GROUPS;
+  readonly statuses = EMPLOYEE_STATUSES;
+  readonly maxBirthDate = todayIso();
+
+  readonly form = this.fb.nonNullable.group({
+    username: ['', [Validators.required, Validators.pattern(/^[a-z0-9._-]{3,}$/)]],
+    firstName: ['', [Validators.required]],
+    lastName: ['', [Validators.required]],
+    email: ['', [Validators.required, Validators.email]],
+    birthDate: ['', [Validators.required, this.notFutureDateValidator]],
+    basicSalary: ['', [Validators.required, Validators.pattern(/^\d+$/)]],
+    status: ['', [Validators.required]],
+    group: ['', [Validators.required]],
+    description: ['', [Validators.required]],
+  });
+
+  // --- Dropdown options for the shared <app-select> ---
+  readonly groupOptions: SelectOption[] = EMPLOYEE_GROUPS.map((group) => ({
+    value: group,
+    label: group,
+  }));
+
+  readonly statusOptions: SelectOption[] = EMPLOYEE_STATUSES.map((status) => ({
+    value: status,
+    label: status,
+  }));
+
+  readonly submitting = signal(false);
+
+  /** Save is only enabled when every field is filled in and valid. */
+  readonly canSubmit = signal(false);
+
+  // --- Basic salary: numeric only, formatted with thousands separator while typing ---
+  readonly salaryDisplay = signal('');
+
+  constructor() {
+    const username = this.route.snapshot.paramMap.get('username');
+    if (username) {
+      this.loadForEdit(username);
+    }
+
+    this.form.statusChanges.subscribe(() => this.canSubmit.set(this.form.valid));
+    this.canSubmit.set(this.form.valid);
+  }
+
+  private loadForEdit(username: string): void {
+    const employee = this.employeeService.findByUsername(username);
+    if (!employee) {
+      this.toast.danger('Employee tidak ditemukan', `Data "${username}" tidak tersedia.`);
+      this.router.navigate(['/employees']);
+      return;
+    }
+
+    this.originalUsername.set(employee.username);
+    this.salaryDisplay.set(new Intl.NumberFormat('id-ID').format(employee.basicSalary));
+
+    this.form.patchValue({
+      username: employee.username,
+      firstName: employee.firstName,
+      lastName: employee.lastName,
+      email: employee.email,
+      birthDate: employee.birthDate,
+      basicSalary: String(employee.basicSalary),
+      status: employee.status,
+      group: employee.group,
+      description: employee.description,
+    });
+    this.form.markAsPristine();
+  }
+
+  get username() {
+    return this.form.controls.username;
+  }
+  get firstName() {
+    return this.form.controls.firstName;
+  }
+  get lastName() {
+    return this.form.controls.lastName;
+  }
+  get email() {
+    return this.form.controls.email;
+  }
+  get birthDate() {
+    return this.form.controls.birthDate;
+  }
+  get basicSalary() {
+    return this.form.controls.basicSalary;
+  }
+  get status() {
+    return this.form.controls.status;
+  }
+  get group() {
+    return this.form.controls.group;
+  }
+  get description() {
+    return this.form.controls.description;
+  }
+
+  onSalaryInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '');
+
+    if (digits === '') {
+      this.form.controls.basicSalary.setValue('');
+      this.salaryDisplay.set('');
+      return;
+    }
+
+    this.form.controls.basicSalary.setValue(String(Number(digits)));
+    this.salaryDisplay.set(new Intl.NumberFormat('id-ID').format(Number(digits)));
+  }
+
+  submit(): void {
+    if (this.submitting()) {
+      return;
+    }
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.toast.danger('Form belum lengkap', 'Semua field wajib diisi dengan benar.');
+      return;
+    }
+
+    const value = this.form.getRawValue();
+    const employee: Employee = {
+      username: value.username.trim().toLowerCase(),
+      firstName: value.firstName.trim(),
+      lastName: value.lastName.trim(),
+      email: value.email.trim().toLowerCase(),
+      birthDate: value.birthDate,
+      basicSalary: Number(value.basicSalary),
+      status: value.status as EmployeeStatus,
+      group: value.group as EmployeeGroup,
+      description: value.description.trim(),
+    };
+
+    try {
+      const editingUsername = this.originalUsername();
+
+      if (editingUsername !== null) {
+        // Username is the record's identity: renaming means remove + add.
+        if (employee.username !== editingUsername) {
+          const duplicate = this.employeeService.findByUsername(employee.username);
+          if (duplicate) {
+            throw new Error(`Username "${employee.username}" sudah digunakan.`);
+          }
+          this.employeeService.remove(editingUsername);
+          this.employeeService.add(employee);
+        } else {
+          this.employeeService.update(editingUsername, employee);
+        }
+
+        this.toast.warning(
+          'Employee diperbarui',
+          `Data "${employee.firstName} ${employee.lastName}" berhasil diubah.`,
+        );
+        this.router.navigate(['/employees']);
+        return;
+      }
+
+      this.employeeService.add(employee);
+      this.toast.success(
+        'Employee tersimpan',
+        `${employee.firstName} ${employee.lastName} berhasil ditambahkan.`,
+      );
+      // Returning to the list keeps its previous search state because list
+      // state lives in the EmployeeService, not in the component.
+      this.router.navigate(['/employees']);
+    } catch (error) {
+      this.toast.danger('Gagal menyimpan', (error as Error).message);
+    }
+  }
+
+  cancel(): void {
+    const editingUsername = this.originalUsername();
+    if (editingUsername !== null) {
+      this.router.navigate(['/employees', editingUsername]);
+      return;
+    }
+    this.router.navigate(['/employees']);
+  }
+
+  private notFutureDateValidator(control: { value: string }): { notFutureDate: true } | null {
+    if (!control.value) {
+      return null;
+    }
+    return control.value > todayIso() ? { notFutureDate: true } : null;
+  }
+}

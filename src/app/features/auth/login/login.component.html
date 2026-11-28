@@ -1,0 +1,138 @@
+<div class="min-h-screen grid lg:grid-cols-[45%_55%] bg-white">
+  <!-- Brand panel -->
+  <div
+    class="relative hidden lg:flex flex-col justify-between p-12 text-white overflow-hidden"
+    style="background: linear-gradient(150deg, #1b4db1 0%, #2b6be0 70%, #3b82f6 100%)"
+  >
+    <div
+      class="absolute inset-0 opacity-[0.12]"
+      style="background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 0); background-size: 26px 26px"
+    ></div>
+
+    <div class="relative flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 grid place-items-center font-bold text-sm">
+        EM
+      </div>
+      <div>
+        <p class="font-semibold text-[15px] leading-tight">Employee Management</p>
+        <p class="text-[12px] text-white/60">Backoffice System</p>
+      </div>
+    </div>
+
+    <div class="relative max-w-sm">
+      <h1 class="text-[34px] leading-[1.15] font-bold tracking-tight">
+        Kelola data karyawan dengan lebih mudah.
+      </h1>
+      <p class="mt-4 text-[14px] leading-relaxed text-white/70">
+        Satu tempat untuk data personal, jabatan, dan payroll seluruh tim Anda.
+      </p>
+    </div>
+
+    <p class="relative text-[12px] text-white/50">
+      &copy; {{ year }} Employee Management. All rights reserved.
+    </p>
+  </div>
+
+  <!-- Form panel -->
+  <div class="flex items-center justify-center p-6 sm:p-12">
+    <div class="w-full max-w-[400px]">
+      <div class="flex items-center gap-3 mb-9 lg:hidden">
+        <div class="w-9 h-9 rounded-xl bg-primary grid place-items-center font-bold text-sm text-white">
+          EM
+        </div>
+        <p class="font-semibold">Employee Management</p>
+      </div>
+
+      <h2 class="text-2xl font-bold tracking-tight text-ink">Welcome back</h2>
+      <p class="mt-1 text-sm text-muted">Silakan masuk untuk melanjutkan.</p>
+
+      <form class="mt-8 space-y-5" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div>
+          <label class="label" for="username">Username</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-faint pointer-events-none">
+              <app-icon name="user" size="17" />
+            </span>
+            <input
+              id="username"
+              type="text"
+              class="field pl-10"
+              [class.field-invalid]="form.controls.username.touched && form.controls.username.invalid"
+              formControlName="username"
+              autocomplete="username"
+              placeholder="Masukkan username"
+            />
+          </div>
+          @if (form.controls.username.touched && form.controls.username.invalid) {
+            <p class="error-text">Username wajib diisi.</p>
+          }
+        </div>
+
+        <div>
+          <label class="label" for="password">Password</label>
+          <div class="relative">
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              class="field pr-11"
+              [class.field-invalid]="form.controls.password.touched && form.controls.password.invalid"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="Masukkan password"
+            />
+            <button
+              type="button"
+              class="absolute right-2 top-1/2 -translate-y-1/2 icon-btn text-faint hover:text-muted"
+              [attr.aria-label]="showPassword() ? 'Sembunyikan password' : 'Tampilkan password'"
+              (click)="togglePassword()"
+            >
+              <app-icon name="eye" size="17" />
+            </button>
+          </div>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <p class="error-text">Password wajib diisi.</p>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <div
+            class="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[12.5px] text-red-700"
+            role="alert"
+          >
+            <app-icon name="alert" size="16" class="mt-0.5" />
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        <div class="flex items-center justify-between">
+          <label class="flex items-center gap-2 text-[13px] text-muted cursor-pointer select-none">
+            <input
+              type="checkbox"
+              class="w-4 h-4 rounded border-line accent-primary"
+              formControlName="remember"
+            />
+            Remember me
+          </label>
+          <a href="#" class="text-[13px] font-medium text-primary hover:underline">Lupa password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" [disabled]="submitting()">
+          @if (submitting()) {
+            <svg class="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity="0.25" />
+              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            Memproses…
+          } @else {
+            Sign In
+            <app-icon name="arrow-right" size="16" />
+          }
+        </button>
+
+        <div class="pt-2 text-center text-[12px] text-faint">
+          Demo credential · <span class="font-mono text-muted">admin / admin123</span>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,241 @@
+<div class="max-w-[980px]">
+  <div class="mb-5">
+    <h1 class="text-2xl font-bold tracking-tight text-ink">
+      {{ editing() ? 'Edit Employee' : 'Add Employee' }}
+    </h1>
+    <p class="mt-1 text-[13.5px] text-muted">
+      @if (editing()) {
+        Perbarui data karyawan, lalu simpan perubahan.
+      } @else {
+        Semua field wajib diisi sebelum data dapat disimpan.
+      }
+    </p>
+  </div>
+
+  <form
+    class="bg-white rounded-xl2 border border-line shadow-card"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+  >
+    <!-- Section 1 — Personal -->
+    <div class="p-5 sm:p-6">
+      <div class="flex items-center gap-2 mb-5">
+        <span
+          class="w-6 h-6 rounded-lg bg-primary-50 text-primary grid place-items-center text-[11px] font-bold"
+          >1</span
+        >
+        <h2 class="text-[15px] font-semibold text-ink">Personal Information</h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-x-5 gap-y-4">
+        <div>
+          <label class="label" for="username">Username <span class="text-red-500">*</span></label>
+          <input
+            id="username"
+            type="text"
+            class="field"
+            [class.field-invalid]="username.touched && username.invalid"
+            formControlName="username"
+            placeholder="cth. anisa.permata"
+            autocomplete="off"
+          />
+          @if (username.touched && username.invalid) {
+            <p class="error-text">
+              @if (username.hasError('required')) {
+                Username wajib diisi.
+              } @else {
+                Gunakan minimal 3 karakter: huruf kecil, angka, titik, minus, atau underscore.
+              }
+            </p>
+          }
+        </div>
+
+        <div>
+          <label class="label" for="firstName"
+            >First Name <span class="text-red-500">*</span></label
+          >
+          <input
+            id="firstName"
+            type="text"
+            class="field"
+            [class.field-invalid]="firstName.touched && firstName.invalid"
+            formControlName="firstName"
+            placeholder="Anisa"
+          />
+          @if (firstName.touched && firstName.invalid) {
+            <p class="error-text">First name wajib diisi.</p>
+          }
+        </div>
+
+        <div>
+          <label class="label" for="lastName">Last Name <span class="text-red-500">*</span></label>
+          <input
+            id="lastName"
+            type="text"
+            class="field"
+            [class.field-invalid]="lastName.touched && lastName.invalid"
+            formControlName="lastName"
+            placeholder="Permata"
+          />
+          @if (lastName.touched && lastName.invalid) {
+            <p class="error-text">Last name wajib diisi.</p>
+          }
+        </div>
+
+        <div>
+          <label class="label" for="email">Email <span class="text-red-500">*</span></label>
+          <input
+            id="email"
+            type="email"
+            class="field"
+            [class.field-invalid]="email.touched && email.invalid"
+            formControlName="email"
+            placeholder="nama@company.co.id"
+            autocomplete="off"
+          />
+          @if (email.touched && email.invalid) {
+            <p class="error-text">
+              @if (email.hasError('required')) {
+                Email wajib diisi.
+              } @else {
+                Format email tidak valid.
+              }
+            </p>
+          }
+        </div>
+
+        <div>
+          <label class="label" for="birthDate"
+            >Birth Date <span class="text-red-500">*</span></label
+          >
+          <app-date-picker
+            id="birthDate"
+            formControlName="birthDate"
+            ariaLabel="Birth date"
+            [invalid]="birthDate.touched && birthDate.invalid"
+            [max]="maxBirthDate"
+          />
+          @if (birthDate.touched && birthDate.invalid) {
+            <p class="error-text">
+              @if (birthDate.hasError('required')) {
+                Birth date wajib diisi.
+              } @else {
+                Tanggal tidak boleh melebihi hari ini.
+              }
+            </p>
+          } @else {
+            <p class="hint">Tidak boleh melebihi hari ini.</p>
+          }
+        </div>
+
+        <div>
+          <label class="label" for="status">Status <span class="text-red-500">*</span></label>
+          <app-select
+            id="status"
+            formControlName="status"
+            ariaLabel="Status"
+            placeholder="Pilih status"
+            [options]="statusOptions"
+            [invalid]="status.touched && status.invalid"
+          />
+          @if (status.touched && status.invalid) {
+            <p class="error-text">Status wajib dipilih.</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="h-px bg-line"></div>
+
+    <!-- Section 2 — Employment -->
+    <div class="p-5 sm:p-6">
+      <div class="flex items-center gap-2 mb-5">
+        <span
+          class="w-6 h-6 rounded-lg bg-primary-50 text-primary grid place-items-center text-[11px] font-bold"
+          >2</span
+        >
+        <h2 class="text-[15px] font-semibold text-ink">Employment Information</h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-x-5 gap-y-4">
+        <div>
+          <label class="label" for="basicSalary"
+            >Basic Salary <span class="text-red-500">*</span></label
+          >
+          <div class="relative">
+            <span
+              class="absolute left-3 top-1/2 -translate-y-1/2 text-[13px] font-medium text-muted"
+              >Rp</span
+            >
+            <input
+              id="basicSalary"
+              type="text"
+              inputmode="numeric"
+              class="field pl-10 tabular-nums"
+              [class.field-invalid]="basicSalary.touched && basicSalary.invalid"
+              [value]="salaryDisplay()"
+              placeholder="0"
+              (input)="onSalaryInput($event)"
+              (blur)="basicSalary.markAsTouched()"
+            />
+          </div>
+          @if (basicSalary.touched && basicSalary.invalid) {
+            <p class="error-text">Basic salary wajib diisi dengan angka.</p>
+          } @else {
+            <p class="hint">Hanya angka, tanpa titik atau koma.</p>
+          }
+        </div>
+
+        <!-- Group dropdown with a search textbox inside the panel -->
+        <div>
+          <label class="label" for="group">Group <span class="text-red-500">*</span></label>
+          <app-select
+            id="group"
+            formControlName="group"
+            ariaLabel="Group"
+            placeholder="Pilih group"
+            searchPlaceholder="Cari group…"
+            [options]="groupOptions"
+            [searchable]="true"
+            [invalid]="group.touched && group.invalid"
+          />
+          @if (group.touched && group.invalid) {
+            <p class="error-text">Group wajib dipilih.</p>
+          }
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="label" for="description"
+            >Description <span class="text-red-500">*</span></label
+          >
+          <textarea
+            id="description"
+            class="field"
+            rows="3"
+            [class.field-invalid]="description.touched && description.invalid"
+            formControlName="description"
+            placeholder="Deskripsi singkat karyawan…"
+          ></textarea>
+          @if (description.touched && description.invalid) {
+            <p class="error-text">Description wajib diisi.</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div
+      class="px-5 sm:px-6 py-4 bg-slate-50/80 border-t border-line flex items-center justify-between gap-2 rounded-b-xl2"
+    >
+      <p class="text-[12px] text-muted"><span class="text-red-500">*</span> wajib diisi</p>
+      <div class="flex items-center gap-2">
+        <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!canSubmit() || submitting()">
+          <app-icon name="check" size="16" />
+          {{ editing() ? 'Save Changes' : 'Save Employee' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

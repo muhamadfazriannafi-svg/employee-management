@@ -1,0 +1,267 @@
+<div class="max-w-[1400px]">
+  <!-- Page header -->
+  <div class="flex flex-col sm:flex-row sm:items-end gap-4 mb-5">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-ink">Dashboard</h1>
+      <p class="mt-1 text-[13.5px] text-muted">Ringkasan cepat kondisi karyawan perusahaan.</p>
+    </div>
+    <div class="sm:ml-auto flex items-center gap-2">
+      <span
+        class="hidden sm:flex items-center gap-2 h-9 px-3 rounded-lg bg-white border border-line text-[12px] text-muted"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+        {{ groupsCovered() }} groups
+      </span>
+      <a routerLink="/employees" class="btn btn-primary">
+        <app-icon name="users" size="16" />
+        Manage Employees
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI cards -->
+  <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    @for (card of kpis(); track card.label) {
+      <div class="bg-white rounded-xl2 border border-line shadow-card p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[12px] font-medium text-muted">{{ card.label }}</p>
+            <p class="mt-1.5 text-[22px] font-bold tracking-tight text-ink tabular-nums truncate">
+              {{ card.value }}
+            </p>
+            <p class="mt-0.5 text-[11.5px] text-faint">{{ card.hint }}</p>
+          </div>
+          <span
+            [class]="
+              'w-9 h-9 rounded-lg grid place-items-center shrink-0 ' + toneClasses[card.tone]
+            "
+          >
+            <app-icon [name]="card.icon" size="17" />
+          </span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Charts row -->
+  <div class="mt-5 grid lg:grid-cols-3 gap-5">
+    <!-- Headcount per group -->
+    <section class="lg:col-span-2 bg-white rounded-xl2 border border-line shadow-card">
+      <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+        <app-icon name="groups" size="16" class="text-primary" />
+        <h2 class="text-[14px] font-semibold text-ink">Headcount per Group</h2>
+        <span class="ml-auto text-[11.5px] text-faint">10 group</span>
+      </header>
+
+      <div class="p-5 space-y-3">
+        @for (bar of groupBars(); track bar.label) {
+          <div class="grid grid-cols-[128px_1fr_32px] items-center gap-3">
+            <span class="text-[12.5px] text-muted truncate" [title]="bar.label">{{
+              bar.label
+            }}</span>
+            <span class="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <span
+                class="block h-full rounded-full bg-primary transition-[width] duration-500"
+                [style.width.%]="bar.percent"
+              ></span>
+            </span>
+            <span class="text-[12.5px] font-semibold text-ink text-right tabular-nums">{{
+              bar.count
+            }}</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Status distribution -->
+    <section class="bg-white rounded-xl2 border border-line shadow-card flex flex-col">
+      <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+        <app-icon name="info" size="16" class="text-primary" />
+        <h2 class="text-[14px] font-semibold text-ink">Status Distribution</h2>
+      </header>
+
+      <div class="flex-1 p-5 flex flex-col items-center justify-center gap-5">
+        <div class="relative w-[132px] h-[132px]">
+          <svg
+            viewBox="0 0 100 100"
+            class="w-full h-full -rotate-90"
+            role="img"
+            aria-label="Status distribution"
+          >
+            <circle
+              cx="50"
+              cy="50"
+              [attr.r]="donutRadius"
+              fill="none"
+              stroke="#F1F5F9"
+              stroke-width="12"
+            />
+            @for (segment of statusSegments(); track segment.label) {
+              <circle
+                cx="50"
+                cy="50"
+                [attr.r]="donutRadius"
+                fill="none"
+                [attr.stroke]="segment.color"
+                stroke-width="12"
+                stroke-linecap="butt"
+                [attr.stroke-dasharray]="segment.dash"
+                [attr.stroke-dashoffset]="segment.offset"
+              />
+            }
+          </svg>
+          <div class="absolute inset-0 grid place-items-center text-center">
+            <div>
+              <p class="text-[20px] font-bold text-ink leading-none">{{ employees().length }}</p>
+              <p class="text-[10.5px] text-faint mt-0.5">employees</p>
+            </div>
+          </div>
+        </div>
+
+        <ul class="w-full space-y-2">
+          @for (segment of statusSegments(); track segment.label) {
+            <li class="flex items-center gap-2 text-[12.5px]">
+              <span
+                class="w-2.5 h-2.5 rounded-full shrink-0"
+                [style.background]="segment.color"
+              ></span>
+              <span class="text-muted">{{ segment.label }}</span>
+              <span class="ml-auto font-semibold text-ink tabular-nums">{{ segment.count }}</span>
+              <span class="w-9 text-right text-faint tabular-nums">{{ segment.percent }}%</span>
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- Salary bands + top paid -->
+  <div class="mt-5 grid lg:grid-cols-3 gap-5">
+    <!-- Salary bands -->
+    <section class="bg-white rounded-xl2 border border-line shadow-card">
+      <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+        <app-icon name="currency" size="16" class="text-primary" />
+        <h2 class="text-[14px] font-semibold text-ink">Salary Bands</h2>
+      </header>
+
+      <div class="p-5 space-y-4">
+        @for (band of salaryBands(); track band.label) {
+          <div>
+            <div class="flex items-center justify-between text-[12.5px] mb-1.5">
+              <span class="text-muted">{{ band.label }}</span>
+              <span class="font-semibold text-ink tabular-nums"
+                >{{ band.count }}
+                <span class="text-faint font-normal">({{ band.percent }}%)</span></span
+              >
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div
+                class="h-full rounded-full bg-[#2B6BE0] transition-[width] duration-500"
+                [style.width.%]="band.percent"
+              ></div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="px-5 py-3 border-t border-line">
+        <a
+          routerLink="/employees"
+          class="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-primary hover:underline"
+        >
+          Lihat semua employee
+          <app-icon name="arrow-right" size="14" />
+        </a>
+      </div>
+    </section>
+
+    <!-- Top paid employees -->
+    <section
+      class="lg:col-span-2 bg-white rounded-xl2 border border-line shadow-card overflow-hidden"
+    >
+      <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+        <app-icon name="reports" size="16" class="text-primary" />
+        <h2 class="text-[14px] font-semibold text-ink">Top 5 Highest Paid</h2>
+        <span class="ml-auto text-[11.5px] text-faint">per bulan</span>
+      </header>
+
+      <div class="overflow-x-auto scroll-thin">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="bg-slate-50 border-b border-line">
+              <th class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Employee
+              </th>
+              <th class="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Group
+              </th>
+              <th class="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Status
+              </th>
+              <th
+                class="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-muted text-right"
+              >
+                Basic Salary
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (employee of topPaid(); track employee.username) {
+              <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/80">
+                <td class="px-5 py-2.5">
+                  <a
+                    [routerLink]="['/employees', employee.username]"
+                    class="flex items-center gap-2.5 group"
+                  >
+                    <span
+                      class="w-8 h-8 rounded-full bg-primary-50 text-primary grid place-items-center text-[10.5px] font-bold shrink-0"
+                    >
+                      {{ initials(employee.firstName, employee.lastName) }}
+                    </span>
+                    <span class="min-w-0">
+                      <span
+                        class="block text-[13px] font-medium text-ink truncate group-hover:text-primary"
+                        >{{ employee.firstName }} {{ employee.lastName }}</span
+                      >
+                      <span class="block text-[11.5px] text-faint truncate"
+                        >&#64;{{ employee.username }}</span
+                      >
+                    </span>
+                  </a>
+                </td>
+                <td class="px-4 py-2.5 text-[12.5px] text-muted whitespace-nowrap">
+                  {{ employee.group }}
+                </td>
+                <td class="px-4 py-2.5">
+                  <app-status-chip [status]="employee.status" />
+                </td>
+                <td
+                  class="px-5 py-2.5 text-[12.5px] font-semibold text-ink text-right tabular-nums whitespace-nowrap"
+                >
+                  {{ employee.basicSalary | idr }}
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="px-5 py-10 text-center text-[13px] text-muted">
+                  Belum ada data employee.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="px-5 py-3 border-t border-line flex items-center justify-between">
+        <p class="text-[12px] text-faint">Diurutkan berdasarkan basic salary tertinggi.</p>
+        <a
+          routerLink="/employees"
+          class="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-primary hover:underline"
+        >
+          Buka Employee List
+          <app-icon name="arrow-right" size="14" />
+        </a>
+      </div>
+    </section>
+  </div>
+</div>

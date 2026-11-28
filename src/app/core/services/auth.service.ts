@@ -1,0 +1,49 @@
+import { computed, Injectable, signal } from '@angular/core';
+
+export interface SessionUser {
+  username: string;
+  displayName: string;
+}
+
+const SESSION_STORAGE_KEY = 'em.session.v1';
+
+/** Hardcoded credential, as allowed by the brief. */
+const CREDENTIALS = { username: 'admin', password: 'admin123' };
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly session = signal<SessionUser | null>(this.restoreSession());
+
+  readonly user = this.session.asReadonly();
+  readonly isAuthenticated = computed(() => this.session() !== null);
+  readonly displayName = computed(() => this.session()?.displayName ?? '');
+
+  login(username: string, password: string): boolean {
+    const isValid =
+      username.trim().toLowerCase() === CREDENTIALS.username &&
+      password === CREDENTIALS.password;
+
+    if (!isValid) {
+      return false;
+    }
+
+    const user: SessionUser = { username: CREDENTIALS.username, displayName: 'Admin User' };
+    this.session.set(user);
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
+    return true;
+  }
+
+  logout(): void {
+    this.session.set(null);
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+  }
+
+  private restoreSession(): SessionUser | null {
+    try {
+      const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as SessionUser) : null;
+    } catch {
+      return null;
+    }
+  }
+}
