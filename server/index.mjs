@@ -16,6 +16,7 @@ const bff = createBff();
 const effectivePort = await bff.listen(port);
 console.log(`[bff] API + WebSocket ready on http://localhost:${effectivePort}`);
 console.log('[bff] Data file:', bff.dataFile);
+console.log('[bff] Organization file:', bff.organizationFile);
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, async () => {

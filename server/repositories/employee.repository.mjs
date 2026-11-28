@@ -10,6 +10,7 @@
 import { applyQuery, paginate } from '../lib/query.mjs';
 import { buildSummary } from '../lib/summary.mjs';
 import { createJsonStore } from '../data/json-store.mjs';
+import { backfillEmployeeLinks } from '../data/organization.seed.mjs';
 
 /**
  * @typedef {object} Employee
@@ -21,7 +22,10 @@ import { createJsonStore } from '../data/json-store.mjs';
  * @property {number} basicSalary
  * @property {string} status
  * @property {string} group
- * @property {string} description
+ * @property {string} [description]
+ * @property {string|null} [departmentId]
+ * @property {string|null} [groupId]
+ * @property {string|null} [jobPositionId]
  */
 
 /**
@@ -46,18 +50,28 @@ import { createJsonStore } from '../data/json-store.mjs';
 export function createJsonEmployeeRepository({ file, seed }) {
   const store = createJsonStore({ file, initial: () => seed.map((employee) => ({ ...employee })) });
 
+  /**
+   * Reads the employee list and fills in the organization links for records
+   * written before the Organization module existed. The backfill only touches
+   * the response, never the file, so a legacy data file keeps working.
+   */
+  async function readEmployees() {
+    const employees = await store.read();
+    return backfillEmployeeLinks(employees).employees;
+  }
+
   return {
     async list(query) {
-      const employees = await store.read();
+      const employees = await readEmployees();
       return { ...paginate(applyQuery(employees, query), query), totalEmployees: employees.length };
     },
 
     async listAll(query) {
-      return applyQuery(await store.read(), query);
+      return applyQuery(await readEmployees(), query);
     },
 
     async find(username) {
-      const employees = await store.read();
+      const employees = await readEmployees();
       return employees.find((employee) => employee.username === username) ?? null;
     },
 
@@ -108,7 +122,7 @@ export function createJsonEmployeeRepository({ file, seed }) {
     },
 
     async summary() {
-      return buildSummary(await store.read());
+      return buildSummary(await readEmployees());
     },
 
     async reset() {

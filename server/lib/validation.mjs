@@ -33,9 +33,12 @@ function todayIso() {
 
 /**
  * @param {unknown} body
+ * @param {{ groups?: string[] }} [options] groups currently registered in the
+ *   Organization module; defaults to the seeded list
  * @returns {{ value?: object, errors: Record<string, string> }}
  */
-export function validateEmployee(body) {
+export function validateEmployee(body, options = {}) {
+  const allowedGroups = options.groups ?? EMPLOYEE_GROUPS;
   const input = body && typeof body === 'object' ? body : {};
   /** @type {Record<string, string>} */
   const errors = {};
@@ -70,7 +73,7 @@ export function validateEmployee(body) {
   if (!EMPLOYEE_STATUSES.includes(status)) {
     errors['status'] = `Status harus salah satu dari: ${EMPLOYEE_STATUSES.join(', ')}.`;
   }
-  if (!EMPLOYEE_GROUPS.includes(group)) {
+  if (!allowedGroups.includes(group)) {
     errors['group'] = 'Group tidak dikenal.';
   }
   if (description === '') {

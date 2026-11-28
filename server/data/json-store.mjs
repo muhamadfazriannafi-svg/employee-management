@@ -23,12 +23,10 @@ export function createJsonStore({ file, initial }) {
   let cache = null;
   /** Writes are chained so two concurrent requests cannot interleave. */
   let queue = Promise.resolve();
+  /** Single-flight guard: concurrent first reads share one load. */
+  let loading = null;
 
-  async function read() {
-    if (cache !== null) {
-      return cache;
-    }
-
+  async function load() {
     try {
       const raw = await readFile(file, 'utf8');
       cache = JSON.parse(raw);
@@ -44,9 +42,27 @@ export function createJsonStore({ file, initial }) {
     return cache;
   }
 
+  async function read() {
+    if (cache !== null) {
+      return cache;
+    }
+
+    // Without this, two callers can both see `cache === null` and write the
+    // seed to the same `.tmp` file, so one of the renames fails with ENOENT.
+    if (loading === null) {
+      loading = load().finally(() => {
+        loading = null;
+      });
+    }
+
+    return loading;
+  }
+
   async function write(value) {
     await mkdir(dirname(file), { recursive: true });
-    const temp = `${file}.tmp`;
+    // Unique per write, so a stray concurrent write can never collide on the
+    // same temp path (rename is atomic either way).
+    const temp = `${file}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`;
     await writeFile(temp, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
     // Rename is atomic on the same volume, so a crash never leaves half a file.
     await rename(temp, file);

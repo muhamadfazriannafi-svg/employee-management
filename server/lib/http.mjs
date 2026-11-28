@@ -73,6 +73,19 @@ export async function readJson(req, limit = 256 * 1024) {
   }
 }
 
+/**
+ * Like `readJson`, but an empty body is allowed. `DELETE` requests often carry
+ * an optional payload (e.g. `{ reassignTo }`) and a request without one is not
+ * an error.
+ */
+export async function readOptionalJson(req) {
+  const length = Number(req.headers['content-length'] ?? 0);
+  if (length === 0 && !req.headers['transfer-encoding']) {
+    return {};
+  }
+  return readJson(req);
+}
+
 /** @returns {Record<string, string>} */
 export function parseCookies(req) {
   const header = req.headers.cookie;

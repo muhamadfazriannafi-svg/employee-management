@@ -3,7 +3,13 @@
  *
  * The BFF owns the data, so the generator lives next to the store it feeds.
  * The algorithm is deterministic: every run produces the same 128 records.
+ *
+ * Each record also carries its organization links (`departmentId`,
+ * `groupId`, `jobPositionId`). They are derived from the group name, so the
+ * employee data and the organization data can never disagree.
  */
+
+import { organizationLinksForGroup, positionForDepartment } from './organization.seed.mjs';
 
 export const EMPLOYEE_GROUPS = [
   'Engineering',
@@ -107,6 +113,10 @@ export function buildSeedEmployees(count = 128) {
     const birthMonth = (i % 12) + 1;
     const birthDay = (i % 27) + 1;
 
+    const group = EMPLOYEE_GROUPS[i % EMPLOYEE_GROUPS.length];
+    const links = organizationLinksForGroup(group);
+    const position = links ? positionForDepartment(links.departmentId, i) : null;
+
     employees.push({
       username,
       firstName,
@@ -115,7 +125,10 @@ export function buildSeedEmployees(count = 128) {
       birthDate: `${birthYear}-${pad(birthMonth)}-${pad(birthDay)}`,
       basicSalary: 5_800_000 + (i % 17) * 750_000 + (i % 5) * 125_000,
       status: STATUS_PATTERN[i % STATUS_PATTERN.length],
-      group: EMPLOYEE_GROUPS[i % EMPLOYEE_GROUPS.length],
+      group,
+      departmentId: links?.departmentId ?? null,
+      groupId: links?.groupId ?? null,
+      jobPositionId: position?.id ?? null,
       description: DESCRIPTION_TEMPLATES[i % DESCRIPTION_TEMPLATES.length],
     });
   }

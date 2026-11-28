@@ -66,12 +66,17 @@ function compare(a, b, column, dir) {
 /**
  * Filters + sorts every matching employee. No paging.
  *
+ * Every field is optional so the same function can be reused by other modules
+ * (e.g. the Organization module just wants "all employees").
+ *
  * Requirement: at least two search parameters combined with AND.
  */
-export function applyQuery(employees, query) {
-  const username = query.username.trim().toLowerCase();
-  const groups = new Set(query.groups);
-  const status = query.status.trim().toLowerCase();
+export function applyQuery(employees, query = {}) {
+  const username = (query.username ?? '').trim().toLowerCase();
+  const groups = new Set(query.groups ?? []);
+  const status = (query.status ?? '').trim().toLowerCase();
+  const sort = query.sort ?? 'username';
+  const dir = query.dir ?? 'asc';
 
   const filtered = employees.filter((employee) => {
     const matchUsername = username === '' || employee.username.toLowerCase().includes(username);
@@ -80,7 +85,7 @@ export function applyQuery(employees, query) {
     return matchUsername && matchGroup && matchStatus;
   });
 
-  return [...filtered].sort((a, b) => compare(a, b, query.sort, query.dir));
+  return [...filtered].sort((a, b) => compare(a, b, sort, dir));
 }
 
 /** Wraps the sorted rows into the page envelope the client expects. */
