@@ -26,7 +26,10 @@ export type IconName =
   | 'mail'
   | 'currency'
   | 'info'
-  | 'alert';
+  | 'alert'
+  | 'download'
+  | 'sheet'
+  | 'file';
 
 /**
  * A single SVG primitive belonging to an icon.
@@ -136,6 +139,18 @@ const ICONS: Record<IconName, readonly IconShape[]> = {
       kind: 'path',
       d: 'M10.3 3.9 2.4 18a1 1 0 0 1 .9 1.5h17.4a1 1 0 0 1 .9-1.5L13.7 3.9a2 2 0 0 0-3.4 0',
     },
+  ],
+  download: [
+    { kind: 'path', d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' },
+    { kind: 'path', d: 'M7 10l5 5 5-5M12 15V3' },
+  ],
+  sheet: [
+    { kind: 'rect', x: '3', y: '3', width: '18', height: '18', rx: '2' },
+    { kind: 'path', d: 'M3 9h18M3 15h18M9 3v18M15 3v18' },
+  ],
+  file: [
+    { kind: 'path', d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' },
+    { kind: 'path', d: 'M14 2v6h6M9 13h6M9 17h6' },
   ],
 };
 

@@ -48,3 +48,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# BFF JSON data store (seeded on first run)
+/.data/

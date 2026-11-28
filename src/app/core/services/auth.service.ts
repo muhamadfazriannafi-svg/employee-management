@@ -1,66 +1,73 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 export interface SessionUser {
   username: string;
   displayName: string;
 }
 
-const SESSION_STORAGE_KEY = 'em.session.v1';
+interface SessionResponse {
+  user: SessionUser;
+}
 
-/** Hardcoded credential, as allowed by the brief. */
-const CREDENTIALS = { username: 'admin', password: 'admin123' };
-
+/**
+ * Session state backed by the BFF.
+ *
+ * The browser never sees a credential or a token: the BFF sets an HttpOnly
+ * cookie and `/api/auth/me` is the single source of truth for "am I signed in".
+ * "Remember me" is a cookie lifetime decision made on the server.
+ */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly session = signal<SessionUser | null>(this.restoreSession());
+  private readonly http = inject(HttpClient);
+
+  private readonly session = signal<SessionUser | null>(null);
+  private readonly ready = signal(false);
 
   readonly user = this.session.asReadonly();
   readonly isAuthenticated = computed(() => this.session() !== null);
   readonly displayName = computed(() => this.session()?.displayName ?? '');
+  /** `true` once the initial `/api/auth/me` check has completed. */
+  readonly initialized = this.ready.asReadonly();
 
   /**
-   * @param remember `true` keeps the session in `localStorage` (survives a
-   *   browser restart), `false` uses `sessionStorage` (cleared when the tab
-   *   closes) — mirroring what the "Remember me" checkbox promises.
+   * Restores the session from the cookie. Called once at startup by the app
+   * initializer, before the router evaluates any guard.
    */
-  login(username: string, password: string, remember = true): boolean {
-    const isValid =
-      username.trim().toLowerCase() === CREDENTIALS.username && password === CREDENTIALS.password;
-
-    if (!isValid) {
-      return false;
+  async restore(): Promise<void> {
+    try {
+      const { user } = await firstValueFrom(this.http.get<SessionResponse>('/api/auth/me'));
+      this.session.set(user);
+    } catch {
+      // 401 is the normal "not signed in" answer, not an error to surface.
+      this.session.set(null);
+    } finally {
+      this.ready.set(true);
     }
+  }
 
-    const user: SessionUser = { username: CREDENTIALS.username, displayName: 'Admin User' };
+  /** @throws Error with a user-facing message when the credentials are wrong. */
+  async login(username: string, password: string, remember = true): Promise<SessionUser> {
+    const { user } = await firstValueFrom(
+      this.http.post<SessionResponse>('/api/auth/login', { username, password, remember }),
+    );
     this.session.set(user);
-
-    // Never leave a stale copy in the other storage.
-    this.clearStoredSession();
-    (remember ? localStorage : sessionStorage).setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
-    return true;
+    return user;
   }
 
-  logout(): void {
+  async logout(): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post('/api/auth/logout', {}));
+    } catch {
+      // The cookie may already be gone; local state is cleared either way.
+    } finally {
+      this.session.set(null);
+    }
+  }
+
+  /** Clears local state when the BFF reports the cookie is no longer valid. */
+  clearSession(): void {
     this.session.set(null);
-    this.clearStoredSession();
-  }
-
-  private clearStoredSession(): void {
-    try {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-      sessionStorage.removeItem(SESSION_STORAGE_KEY);
-    } catch {
-      /* storage unavailable — nothing to clean up */
-    }
-  }
-
-  private restoreSession(): SessionUser | null {
-    try {
-      const raw =
-        localStorage.getItem(SESSION_STORAGE_KEY) ?? sessionStorage.getItem(SESSION_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as SessionUser) : null;
-    } catch {
-      return null;
-    }
   }
 }

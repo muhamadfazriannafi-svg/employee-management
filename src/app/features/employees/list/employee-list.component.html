@@ -12,6 +12,81 @@
         <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
         {{ totalEmployees() }} employees
       </span>
+
+      <!-- Export -->
+      <div class="relative">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="exportCount() === 0"
+          [attr.aria-expanded]="exportMenuOpen()"
+          aria-haspopup="menu"
+          (click)="toggleExportMenu()"
+        >
+          <app-icon name="download" size="16" />
+          Export
+        </button>
+
+        @if (exportMenuOpen()) {
+          <button
+            type="button"
+            class="fixed inset-0 z-20 cursor-default"
+            aria-hidden="true"
+            tabindex="-1"
+            (click)="closeExportMenu()"
+          ></button>
+
+          <!--
+            On mobile the Export button sits left of "Add Employee", so a
+            right-aligned 240px panel would overflow the viewport. Anchor it
+            left there and switch to right-aligned from `sm` up.
+          -->
+          <div
+            class="absolute left-0 sm:left-auto sm:right-0 mt-1.5 z-30 w-[240px] max-w-[calc(100vw-2rem)] bg-white border border-line rounded-xl2 shadow-pop overflow-hidden"
+            role="menu"
+            aria-label="Pilih format export"
+          >
+            <p class="px-3 pt-2.5 pb-1.5 text-[11px] text-faint border-b border-line">
+              {{ exportScopeLabel() }}
+            </p>
+
+            <button
+              type="button"
+              role="menuitem"
+              class="w-full flex items-start gap-2.5 px-3 py-2.5 text-left hover:bg-slate-50"
+              (click)="exportEmployees('xlsx')"
+            >
+              <span
+                class="w-7 h-7 rounded-lg bg-[#ECFDF3] text-[#047857] grid place-items-center shrink-0"
+              >
+                <app-icon name="sheet" size="14" />
+              </span>
+              <span class="min-w-0">
+                <span class="block text-[13px] font-medium text-ink">Excel (.xlsx)</span>
+                <span class="block text-[11.5px] text-muted">Header berwarna & salary numerik</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
+              class="w-full flex items-start gap-2.5 px-3 py-2.5 text-left hover:bg-slate-50 border-t border-slate-100"
+              (click)="exportEmployees('csv')"
+            >
+              <span
+                class="w-7 h-7 rounded-lg bg-primary-50 text-primary grid place-items-center shrink-0"
+              >
+                <app-icon name="file" size="14" />
+              </span>
+              <span class="min-w-0">
+                <span class="block text-[13px] font-medium text-ink">CSV (.csv)</span>
+                <span class="block text-[11.5px] text-muted">UTF-8, kompatibel Excel</span>
+              </span>
+            </button>
+          </div>
+        }
+      </div>
+
       <button type="button" class="btn btn-primary" (click)="addEmployee()">
         <app-icon name="plus" size="16" />
         Add Employee

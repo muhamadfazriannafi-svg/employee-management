@@ -19,6 +19,10 @@ import {
 } from '../../../core/models/employee';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import {
+  EmployeeExportService,
+  ExportFormat,
+} from '../../../core/services/employee-export.service';
 import { ToastService } from '../../../shared/components/toast/toast.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { StatusChipComponent } from '../../../shared/components/status-chip/status-chip.component';
@@ -44,6 +48,7 @@ export class EmployeeListComponent {
   private readonly employeeService = inject(EmployeeService);
   private readonly toast = inject(ToastService);
   private readonly notifications = inject(NotificationService);
+  private readonly exporter = inject(EmployeeExportService);
   private readonly router = inject(Router);
 
   private readonly usernameChanges = new Subject<string>();
@@ -89,6 +94,16 @@ export class EmployeeListComponent {
 
   readonly sortColumn = computed(() => this.query().sort);
   readonly sortDirection = computed(() => this.query().dir);
+
+  // --- Export ---
+  readonly exportMenuOpen = signal(false);
+  /** Rows the export will contain: everything matching the active filters. */
+  readonly exportCount = computed(() => this.employeeService.filteredCount());
+  readonly exportScopeLabel = computed(() =>
+    this.activeFilterCount() > 0
+      ? `${this.exportCount()} baris sesuai filter`
+      : `${this.exportCount()} baris (semua data)`,
+  );
 
   // --- Delete confirmation state (single row or bulk) ---
   readonly pendingDelete = signal<{ usernames: string[]; message: string } | null>(null);
@@ -171,6 +186,46 @@ export class EmployeeListComponent {
     this.router.navigate(['/employees/add']);
   }
 
+  toggleExportMenu(): void {
+    this.exportMenuOpen.update((open) => !open);
+  }
+
+  closeExportMenu(): void {
+    this.exportMenuOpen.set(false);
+  }
+
+  /**
+   * Exports every row matching the current filters (not just the visible page),
+   * in the same order the table shows them. The BFF builds and streams the file.
+   */
+  async exportEmployees(format: ExportFormat): Promise<void> {
+    this.exportMenuOpen.set(false);
+
+    const count = this.exportCount();
+    if (count === 0) {
+      this.toast.info('Tidak ada data', 'Tidak ada employee yang cocok dengan filter saat ini.');
+      return;
+    }
+
+    try {
+      const filename = await this.exporter.export(format, this.employeeService.exportParams());
+      const label = format === 'csv' ? 'CSV' : 'Excel';
+
+      this.toast.success(
+        `Export ${label} berhasil`,
+        `${count} employee diunduh sebagai ${filename}.`,
+      );
+      // The BFF publishes the export activity; this is only the offline fallback.
+      this.notifications.notify({
+        tone: 'info',
+        title: `Export ${label}`,
+        message: `${count} employee diexport ke file ${format.toUpperCase()}.`,
+      });
+    } catch {
+      this.toast.danger('Export gagal', 'File tidak dapat dibuat. Coba lagi.');
+    }
+  }
+
   editEmployee(username: string): void {
     // Yellow notification for the edit action, then open the prefilled form.
     this.toast.warning('Edit employee', `Membuka mode edit untuk "${username}".`);
@@ -190,37 +245,42 @@ export class EmployeeListComponent {
   }
 
   /** Red notification for the delete action, after the record is actually removed. */
-  confirmDelete(): void {
+  async confirmDelete(): Promise<void> {
     const pending = this.pendingDelete();
     if (!pending) {
       return;
     }
 
-    if (pending.usernames.length === 1) {
-      const username = pending.usernames[0];
-      const target = this.employeeService.findByUsername(username);
-      const label = target ? `${target.firstName} ${target.lastName}` : username;
+    try {
+      if (pending.usernames.length === 1) {
+        const username = pending.usernames[0];
+        const target = this.result().rows.find((row) => row.username === username);
+        const label = target ? `${target.firstName} ${target.lastName}` : username;
 
-      this.employeeService.remove(username);
+        await this.employeeService.remove(username);
+        this.pendingDelete.set(null);
+        this.toast.danger('Delete employee', `Data "${label}" berhasil dihapus.`);
+        this.notifications.notify({
+          tone: 'danger',
+          title: 'Employee dihapus',
+          message: `${label} (${username})`,
+        });
+        return;
+      }
+
+      const removed = await this.employeeService.removeMany(pending.usernames);
       this.pendingDelete.set(null);
-      this.toast.danger('Delete employee', `Data "${label}" berhasil dihapus.`);
+      this.selection.set(new Set<string>());
+      this.toast.danger('Delete employee', `${removed} data employee berhasil dihapus.`);
       this.notifications.notify({
         tone: 'danger',
-        title: 'Employee dihapus',
-        message: `${label} (${username})`,
+        title: `${removed} employee dihapus`,
+        message: 'Dihapus melalui bulk action di Employee List.',
       });
-      return;
+    } catch {
+      this.pendingDelete.set(null);
+      this.toast.danger('Gagal menghapus', 'Data employee tidak dapat dihapus. Coba lagi.');
     }
-
-    const removed = this.employeeService.removeMany(pending.usernames);
-    this.pendingDelete.set(null);
-    this.selection.set(new Set<string>());
-    this.toast.danger('Delete employee', `${removed} data employee berhasil dihapus.`);
-    this.notifications.notify({
-      tone: 'danger',
-      title: `${removed} employee dihapus`,
-      message: 'Dihapus melalui bulk action di Employee List.',
-    });
   }
 
   // --- Bulk selection handlers ---

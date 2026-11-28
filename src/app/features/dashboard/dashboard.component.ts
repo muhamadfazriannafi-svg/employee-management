@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { EMPLOYEE_GROUPS, EMPLOYEE_STATUSES, EmployeeStatus } from '../../core/models/employee';
-import { EmployeeService } from '../../core/services/employee.service';
+import { EMPLOYEE_STATUSES, Employee, EmployeeStatus } from '../../core/models/employee';
+import { DashboardService } from '../../core/services/dashboard.service';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
 import { StatusChipComponent } from '../../shared/components/status-chip/status-chip.component';
 import { IdrPipe } from '../../shared/pipes/format.pipes';
@@ -44,13 +44,6 @@ const STATUS_COLORS: Record<EmployeeStatus, string> = {
   Inactive: '#94A3B8',
 };
 
-const SALARY_BANDS = [
-  { label: '< Rp 5 jt', max: 5_000_000 },
-  { label: 'Rp 5–10 jt', max: 10_000_000 },
-  { label: 'Rp 10–15 jt', max: 15_000_000 },
-  { label: '≥ Rp 15 jt', max: Number.POSITIVE_INFINITY },
-];
-
 const DONUT_RADIUS = 42;
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
 
@@ -61,17 +54,26 @@ const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent {
-  private readonly employeeService = inject(EmployeeService);
+  private readonly dashboardService = inject(DashboardService);
 
-  readonly employees = this.employeeService.all;
+  readonly loading = this.dashboardService.loading;
+  readonly error = this.dashboardService.error;
+  private readonly summary = this.dashboardService.summary;
+
+  readonly groupsCovered = computed(() => this.summary()?.groupsCovered ?? 0);
+
+  /** Used by the donut centre and the page header. */
+  readonly totalEmployees = computed(() => this.summary()?.total ?? 0);
+
+  constructor() {
+    void this.dashboardService.load();
+  }
 
   // --- KPI ---
   readonly kpis = computed<KpiCard[]>(() => {
-    const list = this.employees();
-    const total = list.length;
-    const active = list.filter((item) => item.status === 'Active').length;
-    const payroll = list.reduce((sum, item) => sum + item.basicSalary, 0);
-    const average = total === 0 ? 0 : Math.round(payroll / total);
+    const summary = this.summary();
+    const total = summary?.total ?? 0;
+    const active = summary?.active ?? 0;
     const activePercent = total === 0 ? 0 : Math.round((active / total) * 100);
 
     return [
@@ -91,14 +93,14 @@ export class DashboardComponent {
       },
       {
         label: 'Total Payroll',
-        value: this.compactCurrency(payroll),
+        value: this.compactCurrency(summary?.payroll ?? 0),
         hint: 'per bulan',
         icon: 'currency',
         tone: 'warning',
       },
       {
         label: 'Average Salary',
-        value: this.compactCurrency(average),
+        value: this.compactCurrency(summary?.averageSalary ?? 0),
         hint: 'per employee / bulan',
         icon: 'reports',
         tone: 'neutral',
@@ -106,33 +108,29 @@ export class DashboardComponent {
     ];
   });
 
-  readonly groupsCovered = computed(() => new Set(this.employees().map((item) => item.group)).size);
-
   // --- Headcount per group (horizontal bars) ---
   readonly groupBars = computed<BarItem[]>(() => {
-    const list = this.employees();
-    const counts = EMPLOYEE_GROUPS.map((group) => ({
-      label: group,
-      count: list.filter((item) => item.group === group).length,
-    }));
+    const counts = this.summary()?.groups ?? [];
     const max = Math.max(1, ...counts.map((item) => item.count));
 
-    return counts
+    return [...counts]
       .sort((a, b) => b.count - a.count)
       .map((item) => ({
-        ...item,
+        label: item.group,
+        count: item.count,
         percent: Math.round((item.count / max) * 100),
       }));
   });
 
   // --- Status distribution (donut) ---
   readonly statusSegments = computed<DonutSegment[]>(() => {
-    const list = this.employees();
-    const total = Math.max(1, list.length);
+    const summary = this.summary();
+    const counts = new Map((summary?.statuses ?? []).map((item) => [item.status, item.count]));
+    const total = Math.max(1, summary?.total ?? 0);
     let consumed = 0;
 
     return EMPLOYEE_STATUSES.map((status) => {
-      const count = list.filter((item) => item.status === status).length;
+      const count = counts.get(status) ?? 0;
       const percent = Math.round((count / total) * 100);
       const length = (count / total) * DONUT_CIRCUMFERENCE;
       const segment: DonutSegment = {
@@ -153,28 +151,18 @@ export class DashboardComponent {
 
   // --- Salary bands ---
   readonly salaryBands = computed<SalaryBand[]>(() => {
-    const list = this.employees();
-    const total = Math.max(1, list.length);
-    let previousMax = 0;
+    const summary = this.summary();
+    const total = Math.max(1, summary?.total ?? 0);
 
-    return SALARY_BANDS.map((band) => {
-      const count = list.filter(
-        (item) => item.basicSalary >= previousMax && item.basicSalary < band.max,
-      ).length;
-      previousMax = band.max;
-
-      return {
-        label: band.label,
-        count,
-        percent: Math.round((count / total) * 100),
-      };
-    });
+    return (summary?.salaryBands ?? []).map((band) => ({
+      label: band.label,
+      count: band.count,
+      percent: Math.round((band.count / total) * 100),
+    }));
   });
 
   // --- Top paid employees ---
-  readonly topPaid = computed(() =>
-    [...this.employees()].sort((a, b) => b.basicSalary - a.basicSalary).slice(0, 5),
-  );
+  readonly topPaid = computed<Employee[]>(() => this.summary()?.topPaid ?? []);
 
   readonly toneClasses: Record<KpiCard['tone'], string> = {
     primary: 'bg-primary-50 text-primary',

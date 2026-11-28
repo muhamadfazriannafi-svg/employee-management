@@ -1,0 +1,13 @@
+# Build output and generated artefacts are never formatted.
+dist
+.angular
+.data
+coverage
+
+# Scratch scripts at the repo root (gitignored).
+/*.mjs
+*.xlsx
+*.csv
+
+# Package and lock files are managed by npm.
+package-lock.json

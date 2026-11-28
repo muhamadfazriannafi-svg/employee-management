@@ -1,17 +1,19 @@
 /**
  * One-command dev runner: `npm start`.
  *
- * Starts the notification WebSocket server (in this process) and `ng serve`
- * in the same terminal. Ctrl+C stops both.
+ * Starts the BFF (HTTP API + WebSocket) and `ng serve` in the same terminal.
+ * `ng serve` proxies `/api` to the BFF, so the browser sees one origin and the
+ * session cookie works exactly like in production.
  *
  * Extra arguments are forwarded to `ng serve`, e.g.
  *   npm start -- --port 4300
  */
 import { spawn, spawnSync } from 'node:child_process';
 import process from 'node:process';
-import { startNotificationServer } from './notify-server.mjs';
+import { createBff } from '../server/app.mjs';
 
 const isWindows = process.platform === 'win32';
+const BFF_PORT = Number(process.env.BFF_PORT ?? 4300);
 
 let shuttingDown = false;
 let child = null;
@@ -36,11 +38,25 @@ function shutdown(code = 0) {
   }
   shuttingDown = true;
   stopChild();
-  void notify.close();
+  void bff.close();
   setTimeout(() => process.exit(code), 300).unref();
 }
 
-const notify = startNotificationServer({ port: Number(process.env.NOTIFY_PORT ?? 4201) });
+const bff = createBff();
+
+try {
+  const port = await bff.listen(BFF_PORT);
+  console.log(`[bff] API + WebSocket ready on http://localhost:${port}`);
+} catch (error) {
+  if (error.code === 'EADDRINUSE') {
+    console.warn(
+      `\n[bff] Port ${BFF_PORT} is already in use, so this instance did not start.\n` +
+        `[bff] The app will keep talking to the BFF already running there.\n`,
+    );
+  } else {
+    console.error('[bff] Could not start:', error.message);
+  }
+}
 
 const forwarded = process.argv.slice(2);
 const scriptArgs = ['run', 'start:web'];
@@ -56,7 +72,7 @@ child = spawn(isWindows ? 'npm.cmd' : 'npm', scriptArgs, {
 
 child.on('exit', (code) => {
   if (!shuttingDown) {
-    console.log(`\n[dev] ng serve exited (code ${code ?? 0}). Stopping notification server.`);
+    console.log(`\n[dev] ng serve exited (code ${code ?? 0}). Stopping the BFF.`);
   }
   shutdown(code ?? 0);
 });

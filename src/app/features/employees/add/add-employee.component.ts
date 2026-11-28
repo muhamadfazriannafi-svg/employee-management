@@ -10,6 +10,7 @@ import {
 } from '../../../core/models/employee';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { apiErrorMessage } from '../../../core/api/api-error';
 import { ToastService } from '../../../shared/components/toast/toast.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { DatePickerComponent } from '../../../shared/components/date-picker/date-picker.component';
@@ -71,6 +72,8 @@ export class AddEmployeeComponent {
   }));
 
   readonly submitting = signal(false);
+  /** `true` while the record to edit is being fetched from the BFF. */
+  readonly loadingRecord = signal(false);
 
   /** Save is only enabled when every field is filled in and valid. */
   readonly canSubmit = signal(false);
@@ -81,18 +84,20 @@ export class AddEmployeeComponent {
   constructor() {
     const username = this.route.snapshot.paramMap.get('username');
     if (username) {
-      this.loadForEdit(username);
+      this.loadingRecord.set(true);
+      void this.loadForEdit(username);
     }
 
     this.form.statusChanges.subscribe(() => this.canSubmit.set(this.form.valid));
     this.canSubmit.set(this.form.valid);
   }
 
-  private loadForEdit(username: string): void {
-    const employee = this.employeeService.findByUsername(username);
+  private async loadForEdit(username: string): Promise<void> {
+    const employee = await this.employeeService.fetchEmployee(username);
+
     if (!employee) {
       this.toast.danger('Employee tidak ditemukan', `Data "${username}" tidak tersedia.`);
-      this.router.navigate(['/employees']);
+      void this.router.navigate(['/employees']);
       return;
     }
 
@@ -111,6 +116,8 @@ export class AddEmployeeComponent {
       description: employee.description,
     });
     this.form.markAsPristine();
+    this.canSubmit.set(this.form.valid);
+    this.loadingRecord.set(false);
   }
 
   get username() {
@@ -155,7 +162,7 @@ export class AddEmployeeComponent {
     this.salaryDisplay.set(new Intl.NumberFormat('id-ID').format(Number(digits)));
   }
 
-  submit(): void {
+  async submit(): Promise<void> {
     if (this.submitting()) {
       return;
     }
@@ -179,21 +186,14 @@ export class AddEmployeeComponent {
       description: value.description.trim(),
     };
 
+    this.submitting.set(true);
+
     try {
       const editingUsername = this.originalUsername();
 
       if (editingUsername !== null) {
-        // Username is the record's identity: renaming means remove + add.
-        if (employee.username !== editingUsername) {
-          const duplicate = this.employeeService.findByUsername(employee.username);
-          if (duplicate) {
-            throw new Error(`Username "${employee.username}" sudah digunakan.`);
-          }
-          this.employeeService.remove(editingUsername);
-          this.employeeService.add(employee);
-        } else {
-          this.employeeService.update(editingUsername, employee);
-        }
+        // The BFF treats username as the identity: a rename is one PUT.
+        await this.employeeService.update(editingUsername, employee);
 
         this.toast.warning(
           'Employee diperbarui',
@@ -205,11 +205,11 @@ export class AddEmployeeComponent {
           message: `${employee.firstName} ${employee.lastName} (${employee.username})`,
           link: `/employees/${employee.username}`,
         });
-        this.router.navigate(['/employees']);
+        void this.router.navigate(['/employees']);
         return;
       }
 
-      this.employeeService.add(employee);
+      await this.employeeService.add(employee);
       this.toast.success(
         'Employee tersimpan',
         `${employee.firstName} ${employee.lastName} berhasil ditambahkan.`,
@@ -222,9 +222,11 @@ export class AddEmployeeComponent {
       });
       // Returning to the list keeps its previous search state because list
       // state lives in the EmployeeService, not in the component.
-      this.router.navigate(['/employees']);
+      void this.router.navigate(['/employees']);
     } catch (error) {
-      this.toast.danger('Gagal menyimpan', (error as Error).message);
+      this.toast.danger('Gagal menyimpan', apiErrorMessage(error));
+    } finally {
+      this.submitting.set(false);
     }
   }
 

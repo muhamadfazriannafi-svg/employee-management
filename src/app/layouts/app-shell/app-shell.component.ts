@@ -83,8 +83,7 @@ export class AppShellComponent {
   }
 
   logout(): void {
-    this.auth.logout();
-    this.router.navigate(['/login']);
+    void this.auth.logout().finally(() => this.router.navigate(['/login']));
   }
 }
 

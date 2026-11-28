@@ -1,40 +1,41 @@
 ﻿{
-    "name":  "employee-management",
-    "version":  "0.0.0",
-    "scripts":  {
-                    "ng":  "ng",
-                    "start":  "node tools/dev.mjs",
-                    "build":  "ng build",
-                    "watch":  "ng build --watch --configuration development",
-                    "test":  "ng test",
-                    "start:web":  "ng serve",
-                    "notify":  "node tools/notify-server.mjs"
-                },
-    "private":  true,
-    "packageManager":  "npm@10.9.8",
-    "dependencies":  {
-                         "@angular/cdk":  "^22.3.0",
-                         "@angular/common":  "^22.3.0",
-                         "@angular/compiler":  "^22.3.0",
-                         "@angular/core":  "^22.3.0",
-                         "@angular/forms":  "^22.3.0",
-                         "@angular/material":  "^22.3.0",
-                         "@angular/platform-browser":  "^22.3.0",
-                         "@angular/router":  "^22.3.0",
-                         "rxjs":  "~7.8.0",
-                         "tslib":  "^2.3.0"
-                     },
-    "devDependencies":  {
-                            "@angular/build":  "^22.3.0",
-                            "@angular/cli":  "^22.3.0",
-                            "@angular/compiler-cli":  "^22.3.0",
-                            "autoprefixer":  "^10.7.0",
-                            "jsdom":  "^31.0.0",
-                            "postcss":  "^8.5.34",
-                            "prettier":  "^3.8.1",
-                            "tailwindcss":  "^3.4.19",
-                            "typescript":  "~6.0.2",
-                            "vitest":  "^5.0.0",
-                            "ws":  "^8.23.1"
-                        }
+  "name": "employee-management",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "node tools/dev.mjs",
+    "start:bff": "node server/index.mjs",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "test:server": "node --test \"server/tests/*.test.mjs\"",
+    "start:web": "ng serve"
+  },
+  "private": true,
+  "packageManager": "npm@10.9.8",
+  "dependencies": {
+    "@angular/cdk": "^22.3.0",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/material": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "autoprefixer": "^10.7.0",
+    "jsdom": "^31.0.0",
+    "postcss": "^8.5.34",
+    "prettier": "^3.8.1",
+    "tailwindcss": "^3.4.19",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
 }

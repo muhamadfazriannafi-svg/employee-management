@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { apiErrorMessage } from '../../../core/api/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { ToastService } from '../../../shared/components/toast/toast.component';
 
@@ -47,21 +48,17 @@ export class LoginComponent {
 
     const { username, password, remember } = this.form.getRawValue();
 
-    // Small delay so the loading state is visible, mirroring a real request.
-    setTimeout(() => {
-      const success = this.auth.login(username, password, remember);
-      this.submitting.set(false);
-
-      if (success) {
-        this.router.navigate(['/dashboard']);
-      } else {
-        this.errorMessage.set('Username atau password salah.');
+    this.auth
+      .login(username, password, remember)
+      .then(() => this.router.navigate(['/dashboard']))
+      .catch((error: unknown) => {
+        this.errorMessage.set(apiErrorMessage(error, 'Username atau password salah.'));
         this.form.controls.password.reset();
-      }
-    }, 500);
+      })
+      .finally(() => this.submitting.set(false));
   }
 
-  /** The demo has no backend, so this only explains how to get a reset. */
+  /** Ask the BFF / administrator; there is no self-service reset. */
   forgotPassword(): void {
     this.toast.info(
       'Lupa password?',

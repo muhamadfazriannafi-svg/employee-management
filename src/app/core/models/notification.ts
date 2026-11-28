@@ -14,7 +14,8 @@ export interface AppNotification {
 }
 
 /**
- * Messages exchanged with `tools/notify-server.mjs`.
+ * Messages exchanged with the BFF notification socket
+ * (`server/notifications.mjs`, mounted at `/api/notifications`).
  *
  * Kept as a discriminated union so the client never has to trust the shape of
  * an incoming frame.

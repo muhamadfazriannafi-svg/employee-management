@@ -1,7 +1,6 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { AppNotification, NotificationTone, ServerMessage } from '../models/notification';
 
-const STORAGE_KEY = 'em.notifications.v1';
 const HISTORY_LIMIT = 50;
 const RECONNECT_MIN_MS = 1_000;
 const RECONNECT_MAX_MS = 10_000;
@@ -16,14 +15,16 @@ export interface NotificationInput {
 /**
  * Activity log behind the topbar bell.
  *
- * Real-time behaviour comes from a small WebSocket relay
- * (`tools/notify-server.mjs`): an action in one tab is broadcast to every other
- * tab. The service degrades gracefully — if the relay is not running, actions
- * are still recorded locally and the bell simply shows an "Offline" badge.
+ * The BFF owns the feed: every mutation it performs (create, update, delete,
+ * export) is broadcast over a WebSocket on the same origin, so all tabs see the
+ * same history. The browser only renders it.
+ *
+ * The service degrades gracefully — if the socket is down, actions triggered
+ * locally are still recorded and the bell shows an "Offline" badge.
  */
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
-  private readonly items = signal<AppNotification[]>(this.restore());
+  private readonly items = signal<AppNotification[]>([]);
 
   /** Pending reconnect timer, kept so `visibilitychange` can retry instantly. */
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -40,7 +41,7 @@ export class NotificationService {
   );
   readonly unreadCount = computed(() => this.items().filter((item) => !item.read).length);
   readonly hasUnread = computed(() => this.unreadCount() > 0);
-  /** `live` when the relay is connected, `offline` otherwise. */
+  /** `live` when the BFF socket is connected, `offline` otherwise. */
   readonly connection = this.connectionState.asReadonly();
   /** Number of connected tabs, including this one. */
   readonly online = this.onlineClients.asReadonly();
@@ -80,13 +81,16 @@ export class NotificationService {
   // --- Activity log ---------------------------------------------------------
 
   /**
-   * Records an action and relays it to the other tabs.
+   * Records a local action when no socket is available.
    *
-   * The item is added locally first so the UI reacts instantly and still works
-   * with the relay down. When the relay echoes it back the id matches, so
-   * `merge()` keeps a single copy.
+   * With the BFF running, mutations are published by the server, so calling
+   * this would duplicate them. It is only used as an offline fallback.
    */
   notify(input: NotificationInput): void {
+    if (this.connectionState() === 'live') {
+      return;
+    }
+
     const item: AppNotification = {
       id: createId(),
       at: new Date().toISOString(),
@@ -98,20 +102,20 @@ export class NotificationService {
     };
 
     this.merge([item]);
-    this.send({ type: 'activity', ...item });
   }
 
   markRead(id: string): void {
-    this.updateReadState((item) => (item.id === id ? { ...item, read: true } : item));
+    this.items.update((list) =>
+      list.map((item) => (item.id === id ? { ...item, read: true } : item)),
+    );
   }
 
   markAllRead(): void {
-    this.updateReadState((item) => (item.read ? item : { ...item, read: true }));
+    this.items.update((list) => list.map((item) => (item.read ? item : { ...item, read: true })));
   }
 
   clear(): void {
     this.items.set([]);
-    this.persist();
   }
 
   // --- Socket handlers (arrow functions keep `this` for removeEventListener) --
@@ -181,28 +185,9 @@ export class NotificationService {
       }
     }
 
-    const next = [...byId.values()]
-      .sort((a, b) => b.at.localeCompare(a.at))
-      .slice(0, HISTORY_LIMIT);
-
-    this.items.set(next);
-    this.persist();
-  }
-
-  private updateReadState(map: (item: AppNotification) => AppNotification): void {
-    this.items.set(this.items().map(map));
-    this.persist();
-  }
-
-  private send(payload: Record<string, unknown>): void {
-    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
-      return;
-    }
-    try {
-      this.socket.send(JSON.stringify(payload));
-    } catch {
-      /* the entry is already stored locally, nothing else to do */
-    }
+    this.items.set(
+      [...byId.values()].sort((a, b) => b.at.localeCompare(a.at)).slice(0, HISTORY_LIMIT),
+    );
   }
 
   private scheduleReconnect(): void {
@@ -234,44 +219,14 @@ export class NotificationService {
     document.addEventListener('visibilitychange', this.handleVisibility);
   }
 
+  /** Same origin as the app, so no second port and no origin allow-list. */
   private socketUrl(): string {
-    const host =
-      typeof location === 'undefined' || !location.hostname ? 'localhost' : location.hostname;
-    return `ws://${host}:4201/notifications`;
-  }
-
-  private persist(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.items()));
-    } catch {
-      /* storage full or unavailable — keep working in memory */
+    if (typeof location === 'undefined') {
+      return 'ws://localhost:4201/api/notifications';
     }
+    const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${protocol}//${location.host}/api/notifications`;
   }
-
-  private restore(): AppNotification[] {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw === null) {
-        return [welcomeItem()];
-      }
-      const parsed = JSON.parse(raw) as unknown;
-      // An intentionally cleared log stays empty instead of coming back.
-      return Array.isArray(parsed) ? parsed.filter(isNotification) : [welcomeItem()];
-    } catch {
-      return [welcomeItem()];
-    }
-  }
-}
-
-function welcomeItem(): AppNotification {
-  return {
-    id: createId(),
-    at: new Date().toISOString(),
-    tone: 'info',
-    title: 'Notification center aktif',
-    message: 'Aktivitas tambah, edit, dan hapus karyawan akan tercatat di sini.',
-    read: false,
-  };
 }
 
 function createId(): string {

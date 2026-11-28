@@ -1,12 +1,24 @@
-import { Employee, EmployeeGroup, EmployeeStatus, EMPLOYEE_GROUPS } from '../models/employee';
-
 /**
- * Deterministic dummy data set.
+ * Seed data generator for the JSON store.
  *
- * The brief asks for "setidaknya 100 dummy data", so we generate 128 records
- * without any external dependency. Keeping the generator deterministic means
- * every reload shows the same list (good for demos and reviews).
+ * The BFF owns the data, so the generator lives next to the store it feeds.
+ * The algorithm is deterministic: every run produces the same 128 records.
  */
+
+export const EMPLOYEE_GROUPS = [
+  'Engineering',
+  'Product',
+  'Design',
+  'Finance',
+  'Human Resources',
+  'Marketing',
+  'Sales',
+  'Operations',
+  'Legal',
+  'Customer Support',
+];
+
+export const EMPLOYEE_STATUSES = ['Active', 'Inactive', 'Probation'];
 
 const FIRST_NAMES = [
   'Anisa',
@@ -62,14 +74,7 @@ const LAST_NAMES = [
   'Halim',
 ];
 
-const STATUS_PATTERN: EmployeeStatus[] = [
-  'Active',
-  'Active',
-  'Active',
-  'Inactive',
-  'Active',
-  'Probation',
-];
+const STATUS_PATTERN = ['Active', 'Active', 'Active', 'Inactive', 'Active', 'Probation'];
 
 const DESCRIPTION_TEMPLATES = [
   'Bergabung sejak awal tim dibentuk dan kini fokus pada pengembangan platform internal.',
@@ -80,13 +85,14 @@ const DESCRIPTION_TEMPLATES = [
   'Berperan aktif dalam perencanaan kuartal dan evaluasi capaian tim.',
 ];
 
-function pad(value: number, length = 2): string {
+function pad(value, length = 2) {
   return String(value).padStart(length, '0');
 }
 
-export function buildDummyEmployees(count = 128): Employee[] {
-  const usedUsernames = new Map<string, number>();
-  const employees: Employee[] = [];
+/** @returns {Array<Record<string, string|number>>} */
+export function buildSeedEmployees(count = 128) {
+  const usedUsernames = new Map();
+  const employees = [];
 
   for (let i = 0; i < count; i++) {
     const firstName = FIRST_NAMES[i % FIRST_NAMES.length];
@@ -101,9 +107,6 @@ export function buildDummyEmployees(count = 128): Employee[] {
     const birthMonth = (i % 12) + 1;
     const birthDay = (i % 27) + 1;
 
-    const group = EMPLOYEE_GROUPS[i % EMPLOYEE_GROUPS.length] as EmployeeGroup;
-    const status = STATUS_PATTERN[i % STATUS_PATTERN.length];
-
     employees.push({
       username,
       firstName,
@@ -111,8 +114,8 @@ export function buildDummyEmployees(count = 128): Employee[] {
       email: `${username}@company.co.id`,
       birthDate: `${birthYear}-${pad(birthMonth)}-${pad(birthDay)}`,
       basicSalary: 5_800_000 + (i % 17) * 750_000 + (i % 5) * 125_000,
-      status,
-      group,
+      status: STATUS_PATTERN[i % STATUS_PATTERN.length],
+      group: EMPLOYEE_GROUPS[i % EMPLOYEE_GROUPS.length],
       description: DESCRIPTION_TEMPLATES[i % DESCRIPTION_TEMPLATES.length],
     });
   }
