@@ -22,6 +22,14 @@ export const routes: Routes = [
           import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },
       {
+        path: 'components',
+        title: 'Components · Employee Management',
+        loadComponent: () =>
+          import('./features/components/component-gallery/component-gallery.component').then(
+            (m) => m.ComponentGalleryComponent,
+          ),
+      },
+      {
         path: 'employees',
         title: 'Employees · Employee Management',
         loadComponent: () =>

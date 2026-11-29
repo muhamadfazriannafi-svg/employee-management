@@ -49,6 +49,10 @@ describe('buildBreadcrumbs', () => {
     ]);
   });
 
+  it('shows the component gallery crumb', () => {
+    expect(buildBreadcrumbs('/components')).toEqual([{ label: 'Components', link: null }]);
+  });
+
   it('ignores query strings and unknown sections', () => {
     expect(labels('/organization/departments?open=dept-eng')).toEqual([
       'Organization',

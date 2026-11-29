@@ -1,0 +1,585 @@
+<div class="max-w-[1400px]">
+  <!-- Page header -->
+  <div class="flex flex-col sm:flex-row sm:items-end gap-4 mb-5">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-ink">Components</h1>
+      <p class="mt-1 text-[13.5px] text-muted">
+        Katalog komponen dan gaya UI yang dipakai di backoffice. Semua contoh bisa dicoba langsung.
+      </p>
+    </div>
+    <span
+      class="sm:ml-auto inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-white border border-line text-[12px] text-muted"
+    >
+      <app-icon name="layers" size="15" class="text-primary" />
+      {{ sections.length }} sections
+    </span>
+  </div>
+
+  <div class="flex gap-5 items-start">
+    <!-- Section menu -->
+    <nav
+      class="hidden xl:block w-[196px] shrink-0 sticky top-[88px] bg-white rounded-xl2 border border-line shadow-card p-2"
+      aria-label="Daftar komponen"
+    >
+      @for (section of sections; track section.id) {
+        <button
+          type="button"
+          class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-[13px] text-slate-600 hover:bg-slate-50 transition-colors"
+          [class.bg-primary-50]="activeSection() === section.id"
+          [class.text-primary]="activeSection() === section.id"
+          [class.font-semibold]="activeSection() === section.id"
+          (click)="goTo(section.id)"
+        >
+          <app-icon [name]="section.icon" size="15" />
+          {{ section.label }}
+        </button>
+      }
+    </nav>
+
+    <!-- Demos -->
+    <div class="flex-1 min-w-0 space-y-5">
+      <!-- Mobile section menu -->
+      <div class="xl:hidden flex gap-2 overflow-x-auto scroll-thin pb-1" aria-label="Daftar komponen">
+        @for (section of sections; track section.id) {
+          <button
+            type="button"
+            class="shrink-0 h-8 px-3 rounded-lg border text-[12px] transition-colors"
+            [class.border-primary]="activeSection() === section.id"
+            [class.bg-primary-50]="activeSection() === section.id"
+            [class.text-primary]="activeSection() === section.id"
+            [class.border-line]="activeSection() !== section.id"
+            [class.text-muted]="activeSection() !== section.id"
+            (click)="goTo(section.id)"
+          >
+            {{ section.label }}
+          </button>
+        }
+      </div>
+
+      <!-- Cards -->
+      <section id="cards" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
+        <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+          <app-icon name="grid" size="16" class="text-primary" />
+          <h2 class="text-[14px] font-semibold text-ink">Cards</h2>
+          <span class="ml-auto text-[11.5px] text-faint">.card / rounded-xl2 + shadow-card</span>
+        </header>
+        <div class="p-5 grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div class="card p-4">
+            <p class="text-[12px] font-medium text-muted">Basic card</p>
+            <p class="mt-1.5 text-[19px] font-bold text-ink tabular-nums">128</p>
+            <p class="mt-0.5 text-[11.5px] text-faint">Menggunakan class .card</p>
+          </div>
+          <div class="bg-white rounded-xl2 border border-line shadow-card overflow-hidden">
+            <div class="px-4 py-3 border-b border-line flex items-center gap-2">
+              <app-icon name="groups" size="15" class="text-primary" />
+              <p class="text-[13px] font-semibold text-ink">Card dengan header</p>
+            </div>
+            <div class="px-4 py-3 text-[12.5px] text-muted">
+              Bagian isi memakai padding teratur agar sejajar dengan tabel.
+            </div>
+          </div>
+          <div class="bg-white rounded-xl2 border border-line shadow-card overflow-hidden">
+            <div class="px-4 py-3 text-[13px] font-semibold text-ink">Card dengan footer</div>
+            <div class="px-4 pb-3 text-[12.5px] text-muted">Contoh aksi di bawah kartu.</div>
+            <div class="px-4 py-2.5 border-t border-line flex justify-end gap-2">
+              <button type="button" class="btn btn-ghost btn-sm" (click)="showToast('info')">
+                Detail
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="showToast('success')">
+                Simpan
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Buttons -->
+      <section id="buttons" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
+        <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+          <app-icon name="check" size="16" class="text-primary" />
+          <h2 class="text-[14px] font-semibold text-ink">Buttons</h2>
+        </header>
+        <div class="p-5 flex flex-wrap items-center gap-2">
+          <button type="button" class="btn btn-primary" (click)="showToast('success')">
+            <app-icon name="plus" size="16" />
+            Primary
+          </button>
+          <button type="button" class="btn btn-ghost" (click)="showToast('info')">Ghost</button>
+          <button type="button" class="btn btn-warning" (click)="showToast('warning')">
+            <app-icon name="edit" size="15" />
+            Warning
+          </button>
+          <button type="button" class="btn btn-danger" (click)="showToast('danger')">
+            <app-icon name="trash" size="15" />
+            Danger
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="showToast('info')">
+            Small
+          </button>
+          <button type="button" class="btn btn-primary" disabled>Disabled</button>
+          <button
+            type="button"
+            class="icon-btn border border-line text-muted hover:bg-slate-50"
+            aria-label="Contoh tombol ikon"
+            title="Tombol ikon"
+            (click)="showToast('info')"
+          >
+            <app-icon name="search" size="17" />
+          </button>
+        </div>
+        <p class="px-5 pb-4 text-[11.5px] text-faint">
+          Setiap tombol menampilkan toast sesuai warnanya.
+        </p>
+      </section>
+
+      <!-- Inputs -->
+      <section id="inputs" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
+        <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+          <app-icon name="edit" size="16" class="text-primary" />
+          <h2 class="text-[14px] font-semibold text-ink">Inputs</h2>
+        </header>
+        <div class="p-5 grid sm:grid-cols-2 gap-x-5 gap-y-4">
+          <div>
+            <label class="label" for="gallery-name">Text input</label>
+            <input
+              id="gallery-name"
+              type="text"
+              class="field"
+              placeholder="Nama lengkap"
+              [value]="name()"
+              (input)="name.set($any($event.target).value)"
+            />
+            <p class="hint">Nilai: {{ name() || '—' }}</p>
+          </div>
+          <div>
+            <label class="label" for="gallery-email">Email</label>
+            <input
+              id="gallery-email"
+              type="email"
+              class="field"
+              placeholder="nama@company.co.id"
+              [value]="email()"
+              (input)="email.set($any($event.target).value)"
+            />
+            <p class="hint">Menggunakan class .field.</p>
+          </div>
+          <div>
+            <label class="label" for="gallery-invalid">Invalid state</label>
+            <input id="gallery-invalid" type="text" class="field field-invalid" value="" />
+            <p class="error-text">Contoh pesan validasi.</p>
+          </div>
+          <div>
+            <label class="label" for="gallery-disabled">Disabled</label>
+            <input id="gallery-disabled" type="text" class="field" value="Tidak bisa diubah" disabled />
+            <p class="hint">Input dinonaktifkan.</p>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="label" for="gallery-description">Textarea</label>
+            <textarea
+              id="gallery-description"
+              class="field"
+              rows="3"
+              placeholder="Deskripsi singkat…"
+              [value]="description()"
+              (input)="description.set($any($event.target).value)"
+            ></textarea>
+            <p class="hint">{{ description().length }} karakter</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Number inputs -->
+      <section id="numbers" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
+        <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+          <app-icon name="currency" size="16" class="text-primary" />
+          <h2 class="text-[14px] font-semibold text-ink">Number Input</h2>
+          <span class="ml-auto text-[11.5px] text-faint">inputmode="numeric"</span>
+        </header>
+        <div class="p-5 grid sm:grid-cols-2 gap-x-5 gap-y-4">
+          <div>
+            <label class="label" for="gallery-salary">Currency (Rp)</label>
+            <input
+              id="gallery-salary"
+              type="text"
+              inputmode="numeric"
+              class="field tabular-nums"
+              placeholder="Rp 0"
+              [value]="salary()"
+              (input)="onSalaryInput($event)"
+            />
+            <p class="hint">Menampilkan {{ salary() || 'Rp 0' }}</p>
+          </div>
+          <div>
+            <label class="label" for="gallery-quantity">Quantity dengan stepper</label>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                class="icon-btn border border-line text-muted hover:bg-slate-50"
+                aria-label="Kurangi jumlah"
+                (click)="stepQuantity(-1)"
+              >
+                <app-icon name="chevron-left" size="15" />
+              </button>
+              <input
+                id="gallery-quantity"
+                type="text"
+                inputmode="numeric"
+                class="field text-center tabular-nums"
+                [value]="quantity()"
+                (input)="onQuantityInput($event)"
+              />
+              <button
+                type="button"
+                class="icon-btn border border-line text-muted hover:bg-slate-50"
+                aria-label="Tambah jumlah"
+                (click)="stepQuantity(1)"
+              >
+                <app-icon name="chevron-right" size="15" />
+              </button>
+            </div>
+            <p class="hint">Nilai dibatasi 1–999.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Select -->
+      <section id="selects" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
+        <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+          <app-icon name="chevron-down" size="16" class="text-primary" />
+          <h2 class="text-[14px] font-semibold text-ink">Select</h2>
+        </header>
+        <div class="p-5 grid sm:grid-cols-2 gap-x-5 gap-y-4">
+          <div>
+            <label class="label">Single select</label>
+            <app-select
+              ariaLabel="Pilih group"
+              placeholder="Pilih group"
+              [options]="groupOptions"
+              [value]="chosenGroup()"
+              (valueChange)="chosenGroup.set($event)"
+            />
+            <p class="hint">Terpilih: {{ chosenGroup() || '—' }}</p>
+          </div>
+          <div>
+            <label class="label">Searchable select</label>
+            <app-select
+              ariaLabel="Pilih status"
+              placeholder="Pilih status"
+              [options]="statusOptions"
+              [value]="chosenStatus()"
+              [searchable]="true"
+              searchPlaceholder="Cari status…"
+              (valueChange)="chosenStatus.set($event)"
+            />
+            <p class="hint">Terpilih: {{ chosenStatus() || '—' }}</p>
+          </div>
+          <div>
+            <label class="label">Multiple select</label>
+            <app-select
+              ariaLabel="Pilih department"
+              placeholder="Pilih department"
+              [options]="departmentOptions"
+              [values]="chosenDepartments()"
+              [multiple]="true"
+              [searchable]="true"
+              (valuesChange)="chosenDepartments.set($event)"
+            />
+            <p class="hint">{{ chosenDepartments().length }} department dipilih</p>
+          </div>
+          <div>
+            <label class="label">Invalid state</label>
+            <app-select
+              ariaLabel="Contoh select invalid"
+              placeholder="Pilih opsi"
+              [options]="statusOptions"
+              [invalid]="true"
+            />
+            <p class="error-text">Contoh pesan validasi.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Date picker -->
+      <section id="datepicker" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
+        <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+          <app-icon name="calendar" size="16" class="text-primary" />
+          <h2 class="text-[14px] font-semibold text-ink">Date Picker</h2>
+          <span class="ml-auto text-[11.5px] text-faint">maksimal {{ maxDate }}</span>
+        </header>
+        <div class="p-5 grid sm:grid-cols-2 gap-x-5 gap-y-4">
+          <div>
+            <label class="label" for="gallery-date">Tanggal lahir</label>
+            <app-date-picker
+              id="gallery-date"
+              ariaLabel="Tanggal lahir"
+              placeholder="Pilih tanggal"
+              [max]="maxDate"
+              [ngModel]="birthday()"
+              (ngModelChange)="birthday.set($event)"
+            />
+            <p class="hint">Nilai ISO: {{ birthday() || '—' }}</p>
+          </div>
+          <div>
+            <label class="label">Invalid state</label>
+            <app-date-picker
+              ariaLabel="Contoh tanggal invalid"
+              placeholder="Pilih tanggal"
+              [invalid]="true"
+              [max]="maxDate"
+            />
+            <p class="error-text">Tanggal wajib dipilih.</p>
+          </div>
+        </div>
+        <p class="px-5 pb-4 text-[11.5px] text-faint">
+          Klik judul bulan untuk berpindah ke grid bulan dan tahun. Tombol “Hari ini” dan “Bersihkan”
+          tersedia di panel.
+        </p>
+      </section>
+
+      <!-- Toast & dialogs -->
+      <section id="feedback" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
+        <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+          <app-icon name="bell" size="16" class="text-primary" />
+          <h2 class="text-[14px] font-semibold text-ink">Toast & Dialog</h2>
+        </header>
+        <div class="p-5 space-y-5">
+          <div>
+            <p class="text-[12px] font-medium text-muted mb-2">Toast</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm text-white bg-success" (click)="showToast('success')">
+                Success
+              </button>
+              <button type="button" class="btn btn-warning btn-sm" (click)="showToast('warning')">
+                Warning
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" (click)="showToast('danger')">
+                Danger
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="showToast('info')">
+                Info
+              </button>
+            </div>
+          </div>
+          <div class="border-t border-line pt-4">
+            <p class="text-[12px] font-medium text-muted mb-2">Confirm dialog</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn btn-danger btn-sm" (click)="openConfirm('danger')">
+                Contoh hapus
+              </button>
+              <button type="button" class="btn btn-warning btn-sm" (click)="openConfirm('warning')">
+                Contoh edit
+              </button>
+            </div>
+          </div>
+          <div class="border-t border-line pt-4">
+            <p class="text-[12px] font-medium text-muted mb-2">Delete dialog</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn btn-ghost btn-sm" (click)="openDelete(false)">
+                Hapus biasa
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" (click)="openDelete(true)">
+                Hapus dengan pindah data
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Drawer -->
+      <section id="drawer" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
+        <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+          <app-icon name="layers" size="16" class="text-primary" />
+          <h2 class="text-[14px] font-semibold text-ink">Drawer</h2>
+        </header>
+        <div class="p-5 flex items-center justify-between gap-3">
+          <p class="text-[12.5px] text-muted">
+            Panel samping untuk melihat detail tanpa meninggalkan halaman.
+          </p>
+          <button type="button" class="btn btn-primary btn-sm shrink-0" (click)="drawerOpen.set(true)">
+            Buka drawer
+          </button>
+        </div>
+      </section>
+
+      <!-- Table pieces -->
+      <section id="tables" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
+        <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+          <app-icon name="sitemap" size="16" class="text-primary" />
+          <h2 class="text-[14px] font-semibold text-ink">Table Pieces</h2>
+        </header>
+
+        <app-list-toolbar
+          [(searchValue)]="toolbarSearch"
+          [size]="toolbarSize()"
+          [canReset]="toolbarSearch() !== '' || toolbarSize() !== 10"
+          searchPlaceholder="Cari contoh…"
+          searchAriaLabel="Cari contoh"
+          (sizeChange)="toolbarSize.set($event)"
+          (reset)="resetToolbar()"
+        >
+          <div class="w-[160px] shrink-0">
+            <app-select
+              ariaLabel="Filter contoh"
+              placeholder="Semua status"
+              [options]="statusOptions"
+              [value]="chosenStatus()"
+              (valueChange)="chosenStatus.set($event)"
+            />
+          </div>
+        </app-list-toolbar>
+        <p class="px-4 py-2 text-[11.5px] text-faint">
+          Pencarian: {{ toolbarSearch() || '—' }} · Baris per halaman: {{ toolbarSize() }}
+        </p>
+
+        <table class="w-full text-left border-t border-line">
+          <thead class="bg-slate-50/70">
+            <tr>
+              <th class="table-th"><app-sort-header column="name" label="Name" [active]="sortColumn() === 'name'" [dir]="sortDir()" (sort)="toggleSort($event)" /></th>
+              <th class="table-th"><app-sort-header column="status" label="Status" [active]="sortColumn() === 'status'" [dir]="sortDir()" (sort)="toggleSort($event)" /></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-line">
+              <td class="table-td text-[13px] text-ink">Contoh baris</td>
+              <td class="table-td"><app-status-chip status="Active" /></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="px-4 py-2 text-[11.5px] text-faint">
+          Sort: {{ sortColumn() }} ({{ sortDir() }})
+        </p>
+
+        <app-pagination
+          [page]="page()"
+          [pageCount]="10"
+          [total]="128"
+          [size]="pageSize()"
+          label="rows"
+          (pageChange)="page.set($event)"
+        />
+        <p class="px-4 pb-4 text-[11.5px] text-faint">
+          Halaman aktif: {{ page() + 1 }} · Ukuran: {{ pageSize() }}
+        </p>
+
+        <div class="border-t border-line">
+          <app-empty-state
+            icon="search"
+            title="Tidak ada data"
+            message="Contoh tampilan ketika pencarian tidak menemukan hasil."
+            actionLabel="Bersihkan pencarian"
+            (action)="emptyAction()"
+          />
+        </div>
+      </section>
+
+      <!-- Avatar & chips -->
+      <section id="identity" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
+        <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+          <app-icon name="user" size="16" class="text-primary" />
+          <h2 class="text-[14px] font-semibold text-ink">Avatar & Chips</h2>
+        </header>
+        <div class="p-5 grid lg:grid-cols-2 gap-5">
+          <div>
+            <p class="text-[12px] font-medium text-muted mb-3">Ukuran avatar</p>
+            <div class="flex flex-wrap items-end gap-3">
+              @for (size of ['xs', 'sm', 'md', 'lg']; track size) {
+                <div class="flex flex-col items-center gap-1.5">
+                  <app-avatar name="Anisa Permata" [size]="$any(size)" />
+                  <span class="text-[11px] text-faint">{{ size }}</span>
+                </div>
+              }
+            </div>
+            <p class="text-[12px] font-medium text-muted mt-4 mb-3">Warna stabil per nama</p>
+            <div class="flex flex-wrap gap-2">
+              @for (person of ['Anisa Permata', 'Budi Safitri', 'Fajar Wulandari', 'Joko Permata']; track person) {
+                <app-avatar [name]="person" size="md" />
+              }
+            </div>
+          </div>
+          <div>
+            <p class="text-[12px] font-medium text-muted mb-3">Status chip</p>
+            <div class="flex flex-wrap gap-2">
+              @for (status of statuses; track status) {
+                <app-status-chip [status]="status" />
+              }
+            </div>
+            <p class="text-[12px] font-medium text-muted mt-4 mb-3">Plain chip</p>
+            <div class="flex flex-wrap gap-2">
+              <span class="chip bg-primary-50 text-primary">Engineering</span>
+              <span class="chip bg-slate-100 text-muted">Draft</span>
+              <span class="chip bg-[#FEF3C7] text-warning">Perlu tinjauan</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Icons -->
+      <section id="icons" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
+        <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+          <app-icon name="info" size="16" class="text-primary" />
+          <h2 class="text-[14px] font-semibold text-ink">Icons</h2>
+          <span class="ml-auto text-[11.5px] text-faint">{{ icons.length }} ikon</span>
+        </header>
+        <div class="p-5 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 gap-2">
+          @for (icon of icons; track icon) {
+            <div class="flex flex-col items-center gap-2 p-3 rounded-lg border border-line/70">
+              <app-icon [name]="icon" size="20" class="text-ink" />
+              <span class="text-[10.5px] text-faint text-center break-all">{{ icon }}</span>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Inline overlays -->
+<app-confirm-dialog
+  [open]="confirmOpen()"
+  [tone]="confirmTone()"
+  [title]="confirmTone() === 'danger' ? 'Hapus contoh ini?' : 'Simpan perubahan?'"
+  [message]="'Ini hanya demonstrasi; tidak ada data sungguhan yang diubah.'"
+  [confirmLabel]="confirmTone() === 'danger' ? 'Ya, hapus' : 'Ya, simpan'"
+  (confirmed)="confirm()"
+  (cancelled)="confirmOpen.set(false)"
+/>
+
+<app-delete-dialog
+  [open]="deleteOpen()"
+  title="Hapus data contoh?"
+  message="Data contoh ini tidak tersimpan di server."
+  [blocked]="deleteBlocked()"
+  countLabel="data contoh"
+  targetLabel="department"
+  [reassignOptions]="reassignOptions"
+  [target]="reassignTarget()"
+  (targetChange)="reassignTarget.set($event)"
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleteOpen.set(false)"
+/>
+
+<app-drawer
+  [open]="drawerOpen()"
+  title="Detail contoh"
+  subtitle="Komponen drawer"
+  [hasFooter]="true"
+  (closed)="drawerOpen.set(false)"
+>
+  <div class="space-y-3 text-[13px]">
+    <p class="text-muted">
+      Drawer dipakai modul Organization untuk melihat detail tanpa kehilangan filter tabel.
+    </p>
+    <div class="rounded-xl2 border border-line p-3">
+      <p class="text-[12px] text-faint">Nama</p>
+      <p class="mt-0.5 font-semibold text-ink">Contoh Karyawan</p>
+    </div>
+    <div class="rounded-xl2 border border-line p-3">
+      <p class="text-[12px] text-faint">Status</p>
+      <div class="mt-1"><app-status-chip status="Active" /></div>
+    </div>
+  </div>
+  <div drawer-footer class="flex gap-2">
+    <button type="button" class="btn btn-ghost btn-sm" (click)="drawerOpen.set(false)">Tutup</button>
+    <button type="button" class="btn btn-primary btn-sm" (click)="saveDrawer()">Simpan contoh</button>
+  </div>
+</app-drawer>
