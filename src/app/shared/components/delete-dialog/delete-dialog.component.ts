@@ -32,7 +32,7 @@ import { SelectComponent, SelectOption } from '../select/select.component';
           [attr.aria-label]="blocked() ? 'Pindahkan data lalu hapus' : 'Hapus data'"
         >
           <div class="flex items-start gap-3">
-            <span class="w-9 h-9 rounded-full bg-[#FEF2F2] text-[#DC2626] grid place-items-center shrink-0">
+            <span class="w-9 h-9 rounded-full tone-danger-soft grid place-items-center shrink-0">
               <app-icon name="trash" size="17" />
             </span>
             <div class="min-w-0">

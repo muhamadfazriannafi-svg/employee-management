@@ -56,6 +56,34 @@
         }
       </div>
 
+      <!-- Theme -->
+      <section id="theme" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
+        <header class="px-5 py-4 border-b border-line flex items-center gap-2">
+          <app-icon name="moon" size="16" class="text-primary" />
+          <h2 class="text-[14px] font-semibold text-ink">Theme</h2>
+          <span class="ml-auto text-[11.5px] text-faint">tersimpan di browser</span>
+        </header>
+        <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-[13px] font-semibold text-ink">Mode tampilan</p>
+            <p class="mt-1 text-[12.5px] text-muted">
+              Aktif:
+              <span class="font-medium text-primary">{{ theme.isDark() ? 'Gelap' : 'Terang' }}</span>.
+              Tombol yang sama juga tersedia di header aplikasi.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm shrink-0"
+            [attr.aria-pressed]="theme.isDark()"
+            (click)="theme.toggle()"
+          >
+            <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" size="16" />
+            {{ theme.isDark() ? 'Mode terang' : 'Mode gelap' }}
+          </button>
+        </div>
+      </section>
+
       <!-- Cards -->
       <section id="cards" class="scroll-mt-24 bg-white rounded-xl2 border border-line shadow-card">
         <header class="px-5 py-4 border-b border-line flex items-center gap-2">
@@ -346,7 +374,7 @@
           <div>
             <p class="text-[12px] font-medium text-muted mb-2">Toast</p>
             <div class="flex flex-wrap gap-2">
-              <button type="button" class="btn btn-sm text-white bg-success" (click)="showToast('success')">
+              <button type="button" class="btn btn-sm tone-success-soft" (click)="showToast('success')">
                 Success
               </button>
               <button type="button" class="btn btn-warning btn-sm" (click)="showToast('warning')">
@@ -505,9 +533,9 @@
             </div>
             <p class="text-[12px] font-medium text-muted mt-4 mb-3">Plain chip</p>
             <div class="flex flex-wrap gap-2">
-              <span class="chip bg-primary-50 text-primary">Engineering</span>
-              <span class="chip bg-slate-100 text-muted">Draft</span>
-              <span class="chip bg-[#FEF3C7] text-warning">Perlu tinjauan</span>
+              <span class="chip tone-info-soft">Engineering</span>
+              <span class="chip tone-neutral-soft">Draft</span>
+              <span class="chip tone-warning-soft">Perlu tinjauan</span>
             </div>
           </div>
         </div>

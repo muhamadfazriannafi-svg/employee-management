@@ -1,6 +1,9 @@
 /** @type {import('tailwindcss').Config} */
+const token = (name) => `rgb(var(${name}) / <alpha-value>)`;
+
 module.exports = {
   content: ['./src/**/*.{html,ts}'],
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
@@ -8,19 +11,19 @@ module.exports = {
       },
       colors: {
         primary: {
-          DEFAULT: '#1B4DB1',
-          50: '#EEF3FC',
-          600: '#2B6BE0',
-          700: '#17419A',
+          DEFAULT: token('--color-primary-rgb'),
+          50: token('--color-primary-50-rgb'),
+          600: token('--color-primary-600-rgb'),
+          700: token('--color-primary-700-rgb'),
         },
-        ink: '#0F172A',
-        muted: '#64748B',
-        faint: '#94A3B8',
-        line: '#E2E8F0',
-        app: '#F6F8FB',
-        success: '#16A34A',
-        danger: '#DC2626',
-        warning: '#B45309',
+        ink: token('--color-ink-rgb'),
+        muted: token('--color-muted-rgb'),
+        faint: token('--color-faint-rgb'),
+        line: token('--color-line-rgb'),
+        app: token('--color-app-rgb'),
+        success: token('--color-success-rgb'),
+        danger: token('--color-danger-rgb'),
+        warning: token('--color-warning-rgb'),
       },
       boxShadow: {
         card: '0 1px 2px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.06)',

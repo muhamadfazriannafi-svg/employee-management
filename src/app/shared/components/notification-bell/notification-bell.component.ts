@@ -6,10 +6,10 @@ import { IconComponent, IconName } from '../icon/icon.component';
 import { RelativeTimePipe } from '../../pipes/relative-time.pipe';
 
 const TONE_STYLE: Record<NotificationTone, { icon: IconName; bg: string; text: string }> = {
-  success: { icon: 'check', bg: '#ECFDF3', text: '#047857' },
-  warning: { icon: 'edit', bg: '#FEF3C7', text: '#92400E' },
-  danger: { icon: 'trash', bg: '#FEF2F2', text: '#991B1B' },
-  info: { icon: 'info', bg: '#EEF3FC', text: '#1B4DB1' },
+  success: { icon: 'check', bg: 'var(--tone-success-bg)', text: 'var(--tone-success-title)' },
+  warning: { icon: 'edit', bg: 'var(--tone-warning-bg)', text: 'var(--tone-warning-title)' },
+  danger: { icon: 'trash', bg: 'var(--tone-danger-bg)', text: 'var(--tone-danger-title)' },
+  info: { icon: 'info', bg: 'var(--tone-info-bg)', text: 'var(--tone-info-title)' },
 };
 
 /**

@@ -72,6 +72,6 @@ export class ConfirmDialogComponent {
   readonly cancelled = output<void>();
 
   readonly toneClasses = computed(() =>
-    this.tone() === 'danger' ? 'bg-[#FEF2F2] text-[#DC2626]' : 'bg-[#FEF3C7] text-[#B45309]',
+    this.tone() === 'danger' ? 'tone-danger-soft' : 'tone-warning-soft',
   );
 }

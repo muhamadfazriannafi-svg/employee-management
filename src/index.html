@@ -16,6 +16,15 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Apply the saved theme before first paint so the page never flashes light.
+      try {
+        if (localStorage.getItem('em-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      } catch (_) {}
+    </script>
   </head>
   <body>
     <app-root></app-root>

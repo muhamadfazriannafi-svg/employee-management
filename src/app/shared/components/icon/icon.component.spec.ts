@@ -21,4 +21,16 @@ describe('IconComponent', () => {
     expect(svg.querySelectorAll('circle').length).toBe(1);
     expect(svg.querySelectorAll('path').length).toBe(1);
   });
+
+  it('renders the theme icons', () => {
+    const sun = TestBed.createComponent(IconComponent);
+    sun.componentRef.setInput('name', 'sun');
+    sun.detectChanges();
+    const moon = TestBed.createComponent(IconComponent);
+    moon.componentRef.setInput('name', 'moon');
+    moon.detectChanges();
+
+    expect((sun.nativeElement.querySelector('svg') as SVGSVGElement).querySelectorAll('circle').length).toBe(1);
+    expect((moon.nativeElement.querySelector('svg') as SVGSVGElement).querySelectorAll('path').length).toBe(1);
+  });
 });

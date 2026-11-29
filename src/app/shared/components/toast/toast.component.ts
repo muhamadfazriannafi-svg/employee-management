@@ -13,10 +13,34 @@ interface ToastConfig {
 }
 
 const TONES: Record<ToastTone, ToastConfig> = {
-  success: { icon: 'check', bg: '#ECFDF3', border: '#A7F3D0', text: '#065F46', title: '#047857' },
-  warning: { icon: 'edit', bg: '#FEF3C7', border: '#FDE68A', text: '#92400E', title: '#92400E' },
-  danger: { icon: 'trash', bg: '#FEF2F2', border: '#FECACA', text: '#991B1B', title: '#991B1B' },
-  info: { icon: 'info', bg: '#EEF3FC', border: '#C7D7F7', text: '#1B4DB1', title: '#17419A' },
+  success: {
+    icon: 'check',
+    bg: 'var(--tone-success-bg)',
+    border: 'var(--tone-success-border)',
+    text: 'var(--tone-success-text)',
+    title: 'var(--tone-success-title)',
+  },
+  warning: {
+    icon: 'edit',
+    bg: 'var(--tone-warning-bg)',
+    border: 'var(--tone-warning-border)',
+    text: 'var(--tone-warning-text)',
+    title: 'var(--tone-warning-title)',
+  },
+  danger: {
+    icon: 'trash',
+    bg: 'var(--tone-danger-bg)',
+    border: 'var(--tone-danger-border)',
+    text: 'var(--tone-danger-text)',
+    title: 'var(--tone-danger-title)',
+  },
+  info: {
+    icon: 'info',
+    bg: 'var(--tone-info-bg)',
+    border: 'var(--tone-info-border)',
+    text: 'var(--tone-info-text)',
+    title: 'var(--tone-info-title)',
+  },
 };
 
 export interface ToastData {
