@@ -4,6 +4,7 @@ import {
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
+  isDevMode,
 } from '@angular/core';
 import {
   Router,
@@ -14,6 +15,7 @@ import {
 import { catchError, throwError } from 'rxjs';
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth.service';
+import { provideServiceWorker } from '@angular/service-worker';
 
 /**
  * A 401 from any endpoint means the cookie expired or was cleared on the
@@ -56,5 +58,9 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
     ),
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };
