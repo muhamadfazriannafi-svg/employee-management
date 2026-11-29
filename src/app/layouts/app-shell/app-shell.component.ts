@@ -7,6 +7,7 @@ import { EmployeeService } from '../../core/services/employee.service';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
 import { NotificationBellComponent } from '../../shared/components/notification-bell/notification-bell.component';
 import { NotificationService } from '../../core/services/notification.service';
+import { ThemeService } from '../../core/services/theme.service';
 
 interface NavChild {
   label: string;
@@ -43,6 +44,7 @@ export class AppShellComponent {
   private readonly employeeService = inject(EmployeeService);
   private readonly notifications = inject(NotificationService);
 
+  readonly theme = inject(ThemeService);
   readonly drawerOpen = signal(false);
 
   constructor() {

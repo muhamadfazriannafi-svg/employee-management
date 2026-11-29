@@ -169,6 +169,16 @@
       </nav>
 
       <div class="ml-auto flex items-center gap-2">
+        <button
+          type="button"
+          class="icon-btn text-muted hover:bg-slate-50"
+          [attr.aria-label]="theme.isDark() ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'"
+          [attr.aria-pressed]="theme.isDark()"
+          [attr.title]="theme.isDark() ? 'Mode terang' : 'Mode gelap'"
+          (click)="theme.toggle()"
+        >
+          <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" size="17" />
+        </button>
         <app-notification-bell />
         <div
           class="w-9 h-9 rounded-full bg-primary-50 text-primary grid place-items-center text-[11px] font-bold"

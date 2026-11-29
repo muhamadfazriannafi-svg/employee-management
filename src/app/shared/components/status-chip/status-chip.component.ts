@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { EmployeeStatus } from '../../../core/models/employee';
 
 const STYLES: Record<EmployeeStatus, { bg: string; text: string }> = {
-  Active: { bg: '#ECFDF3', text: '#16A34A' },
-  Inactive: { bg: '#F1F5F9', text: '#64748B' },
-  Probation: { bg: '#FEF3C7', text: '#B45309' },
+  Active: { bg: 'var(--tone-active-bg)', text: 'var(--tone-active-text)' },
+  Inactive: { bg: 'var(--tone-neutral-bg)', text: 'var(--tone-neutral-text)' },
+  Probation: { bg: 'var(--tone-probation-bg)', text: 'var(--tone-probation-text)' },
 };
 
 @Component({

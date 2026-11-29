@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EMPLOYEE_GROUPS, EMPLOYEE_STATUSES } from '../../../core/models/employee';
+import { ThemeService } from '../../../core/services/theme.service';
 import { AvatarComponent } from '../../../shared/components/avatar/avatar.component';
 import { ConfirmDialogComponent, ConfirmTone } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { DatePickerComponent } from '../../../shared/components/date-picker/date-picker.component';
@@ -57,6 +58,8 @@ const ICONS: readonly IconName[] = [
   'sitemap',
   'chevron-down',
   'layers',
+  'sun',
+  'moon',
 ];
 
 /** ISO `yyyy-MM-dd` for today, used as the datepicker's default upper bound. */
@@ -98,7 +101,10 @@ export class ComponentGalleryComponent {
   private readonly toast = inject(ToastService);
   private readonly document = inject(DOCUMENT);
 
+  readonly theme = inject(ThemeService);
+
   readonly sections: readonly GallerySection[] = [
+    { id: 'theme', label: 'Theme', icon: 'moon' },
     { id: 'cards', label: 'Cards', icon: 'grid' },
     { id: 'buttons', label: 'Buttons', icon: 'check' },
     { id: 'inputs', label: 'Inputs', icon: 'edit' },
@@ -112,7 +118,7 @@ export class ComponentGalleryComponent {
     { id: 'icons', label: 'Icons', icon: 'info' },
   ];
 
-  readonly activeSection = signal('cards');
+  readonly activeSection = signal('theme');
   readonly icons = ICONS;
   readonly statuses = EMPLOYEE_STATUSES;
   readonly groupOptions: readonly SelectOption[] = EMPLOYEE_GROUPS.map((group) => ({

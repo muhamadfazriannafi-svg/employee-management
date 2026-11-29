@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
+// CSS variables let the same avatar adapt to light and dark mode.
 const TONES = [
-  { bg: '#EEF3FC', text: '#1B4DB1' },
-  { bg: '#ECFDF3', text: '#047857' },
-  { bg: '#FEF3C7', text: '#B45309' },
-  { bg: '#F5F3FF', text: '#6D28D9' },
-  { bg: '#FDF2F8', text: '#BE185D' },
-  { bg: '#ECFEFF', text: '#0E7490' },
+  { bg: 'var(--avatar-1-bg)', text: 'var(--avatar-1-text)' },
+  { bg: 'var(--avatar-2-bg)', text: 'var(--avatar-2-text)' },
+  { bg: 'var(--avatar-3-bg)', text: 'var(--avatar-3-text)' },
+  { bg: 'var(--avatar-4-bg)', text: 'var(--avatar-4-text)' },
+  { bg: 'var(--avatar-5-bg)', text: 'var(--avatar-5-text)' },
+  { bg: 'var(--avatar-6-bg)', text: 'var(--avatar-6-text)' },
 ];
 
 /** Initial-based avatar. Keeps a person recognisable without storing photos. */

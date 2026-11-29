@@ -39,9 +39,9 @@ interface SalaryBand {
 }
 
 const STATUS_COLORS: Record<EmployeeStatus, string> = {
-  Active: '#16A34A',
-  Probation: '#D97706',
-  Inactive: '#94A3B8',
+  Active: 'var(--tone-active-text)',
+  Probation: 'var(--tone-probation-text)',
+  Inactive: 'var(--tone-neutral-text)',
 };
 
 const DONUT_RADIUS = 42;

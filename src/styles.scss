@@ -22,20 +22,167 @@ html {
 
 /* ============================================================
    Design tokens
+
+   The `-rgb` channels back the Tailwind colour palette so utilities such as
+   `bg-app`, `text-ink`, `border-line` and `bg-primary-50/60` follow the theme
+   automatically. The plain hex variables stay for hand-written CSS.
    ============================================================ */
 :root {
   --color-primary: #1b4db1;
+  --color-primary-rgb: 27 77 177;
   --color-primary-50: #eef3fc;
+  --color-primary-50-rgb: 238 243 252;
+  --color-primary-600: #2b6be0;
+  --color-primary-600-rgb: 43 107 224;
   --color-primary-700: #17419a;
+  --color-primary-700-rgb: 23 65 154;
+  --color-primary-solid: #1b4db1;
+  --color-primary-hover: #17419a;
   --color-ink: #0f172a;
+  --color-ink-rgb: 15 23 42;
   --color-muted: #64748b;
+  --color-muted-rgb: 100 116 139;
   --color-faint: #94a3b8;
+  --color-faint-rgb: 148 163 184;
   --color-line: #e2e8f0;
+  --color-line-rgb: 226 232 240;
+  --color-label: #475569;
+  --color-ghost: #334155;
   --color-app: #f6f8fb;
+  --color-app-rgb: 246 248 251;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f8fafc;
+  --color-success: #16a34a;
+  --color-success-rgb: 22 163 74;
+  --color-danger: #dc2626;
+  --color-danger-rgb: 220 38 38;
+  --color-danger-solid: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-warning: #b45309;
+  --color-warning-rgb: 180 83 9;
+  --color-warning-solid: #b45309;
+  --color-warning-hover: #92400e;
   --radius-card: 12px;
   --radius-field: 10px;
   --radius-button: 8px;
   --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.06);
+
+  /* Soft tones: shared by toasts, chips, avatars and dialogs. */
+  --tone-success-bg: #ecfdf3;
+  --tone-success-border: #a7f3d0;
+  --tone-success-text: #065f46;
+  --tone-success-title: #047857;
+  --tone-warning-bg: #fef3c7;
+  --tone-warning-border: #fde68a;
+  --tone-warning-text: #92400e;
+  --tone-warning-title: #92400e;
+  --tone-danger-bg: #fef2f2;
+  --tone-danger-border: #fecaca;
+  --tone-danger-text: #991b1b;
+  --tone-danger-title: #991b1b;
+  --tone-info-bg: #eef3fc;
+  --tone-info-border: #c7d7f7;
+  --tone-info-text: #1b4db1;
+  --tone-info-title: #17419a;
+  --tone-neutral-bg: #f1f5f9;
+  --tone-neutral-text: #64748b;
+  --tone-active-bg: #ecfdf3;
+  --tone-active-text: #16a34a;
+  --tone-probation-bg: #fef3c7;
+  --tone-probation-text: #b45309;
+  --tone-purple-bg: #f5f3ff;
+  --tone-purple-text: #6d28d9;
+
+  --avatar-1-bg: #eef3fc;
+  --avatar-1-text: #1b4db1;
+  --avatar-2-bg: #ecfdf3;
+  --avatar-2-text: #047857;
+  --avatar-3-bg: #fef3c7;
+  --avatar-3-text: #b45309;
+  --avatar-4-bg: #f5f3ff;
+  --avatar-4-text: #6d28d9;
+  --avatar-5-bg: #fdf2f8;
+  --avatar-5-text: #be185d;
+  --avatar-6-bg: #ecfeff;
+  --avatar-6-text: #0e7490;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --color-primary: #3b82f6;
+  --color-primary-rgb: 59 130 246;
+  --color-primary-50: #172b4d;
+  --color-primary-50-rgb: 23 43 77;
+  --color-primary-600: #60a5fa;
+  --color-primary-600-rgb: 96 165 250;
+  --color-primary-700: #93c5fd;
+  --color-primary-700-rgb: 147 197 253;
+  --color-primary-solid: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-ink: #e6edf7;
+  --color-ink-rgb: 230 237 247;
+  --color-muted: #9aa9be;
+  --color-muted-rgb: 154 169 190;
+  --color-faint: #7b8ba3;
+  --color-faint-rgb: 123 139 163;
+  --color-line: #26344b;
+  --color-line-rgb: 38 52 75;
+  --color-label: #9aa9be;
+  --color-ghost: #e6edf7;
+  --color-app: #0b1220;
+  --color-app-rgb: 11 18 32;
+  --color-surface: #111b2e;
+  --color-surface-alt: #17243b;
+  --color-success: #34d399;
+  --color-success-rgb: 52 211 153;
+  --color-danger: #f87171;
+  --color-danger-rgb: 248 113 113;
+  --color-danger-solid: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-warning: #fbbf24;
+  --color-warning-rgb: 251 191 36;
+  --color-warning-solid: #b45309;
+  --color-warning-hover: #92400e;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  --tone-success-bg: #0b2e24;
+  --tone-success-border: #14532d;
+  --tone-success-text: #6ee7b7;
+  --tone-success-title: #34d399;
+  --tone-warning-bg: #3a2b0d;
+  --tone-warning-border: #78500e;
+  --tone-warning-text: #fcd34d;
+  --tone-warning-title: #fbbf24;
+  --tone-danger-bg: #3a1418;
+  --tone-danger-border: #7f1d1d;
+  --tone-danger-text: #fca5a5;
+  --tone-danger-title: #f87171;
+  --tone-info-bg: #14243f;
+  --tone-info-border: #1e3a5f;
+  --tone-info-text: #93c5fd;
+  --tone-info-title: #60a5fa;
+  --tone-neutral-bg: #1e293b;
+  --tone-neutral-text: #9aa9be;
+  --tone-active-bg: #0b2e24;
+  --tone-active-text: #34d399;
+  --tone-probation-bg: #3a2b0d;
+  --tone-probation-text: #fbbf24;
+  --tone-purple-bg: #2e1a47;
+  --tone-purple-text: #c4b5fd;
+
+  --avatar-1-bg: #172b4d;
+  --avatar-1-text: #93c5fd;
+  --avatar-2-bg: #0b2e24;
+  --avatar-2-text: #6ee7b7;
+  --avatar-3-bg: #3a2b0d;
+  --avatar-3-text: #fcd34d;
+  --avatar-4-bg: #2e1a47;
+  --avatar-4-text: #c4b5fd;
+  --avatar-5-bg: #3b1a2e;
+  --avatar-5-text: #f9a8d4;
+  --avatar-6-bg: #0b2e38;
+  --avatar-6-text: #67e8f9;
 }
 
 /* ============================================================
@@ -58,7 +205,7 @@ body {
     sans-serif;
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
-  color-scheme: light;
+  color-scheme: light dark;
 }
 
 *:focus-visible {
@@ -67,7 +214,7 @@ body {
 }
 
 ::selection {
-  background: #c7d7f7;
+  background: var(--color-primary-50);
 }
 
 /* Thin scrollbars for data areas */
@@ -98,7 +245,7 @@ body {
     padding: 0 12px;
     font-size: 14px;
     color: var(--color-ink);
-    background: #fff;
+    background: var(--color-surface);
     outline: none;
     transition:
       border-color 0.15s ease,
@@ -122,15 +269,15 @@ body {
   }
 
   .field.field-invalid {
-    border-color: #ef4444;
+    border-color: var(--color-danger);
   }
 
   .field.field-invalid:focus {
-    box-shadow: 0 0 0 3px #fef2f2;
+    box-shadow: 0 0 0 3px var(--tone-danger-bg);
   }
 
   .field:disabled {
-    background: #f8fafc;
+    background: var(--color-surface-alt);
     color: var(--color-faint);
     cursor: not-allowed;
   }
@@ -149,7 +296,7 @@ body {
     margin-bottom: 6px;
     font-size: 13px;
     font-weight: 500;
-    color: #475569;
+    color: var(--color-label);
   }
 
   .hint {
@@ -161,7 +308,7 @@ body {
   .error-text {
     margin-top: 6px;
     font-size: 12px;
-    color: #dc2626;
+    color: var(--color-danger);
   }
 
   .btn {
@@ -188,35 +335,37 @@ body {
   }
 
   .btn-primary {
-    background: var(--color-primary);
+    background: var(--color-primary-solid);
     color: #fff;
   }
   .btn-primary:not(:disabled):hover {
-    background: var(--color-primary-700);
+    background: var(--color-primary-hover);
   }
 
   .btn-ghost {
-    background: #fff;
-    color: #334155;
+    background: var(--color-surface);
+    color: var(--color-ghost);
     border: 1px solid var(--color-line);
   }
   .btn-ghost:not(:disabled):hover {
-    background: #f8fafc;
+    background: var(--color-surface-alt);
   }
 
   /* Destructive / warning actions (delete & edit confirmations) */
   .btn-danger {
-    background: #dc2626;
+    background: var(--color-danger-solid);
+    color: #fff;
   }
   .btn-danger:not(:disabled):hover {
-    background: #b91c1c;
+    background: var(--color-danger-hover);
   }
 
   .btn-warning {
-    background: #b45309;
+    background: var(--color-warning-solid);
+    color: #fff;
   }
   .btn-warning:not(:disabled):hover {
-    background: #92400e;
+    background: var(--color-warning-hover);
   }
 
   .btn-sm {
@@ -237,7 +386,7 @@ body {
   }
 
   .card {
-    background: #fff;
+    background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
@@ -257,10 +406,10 @@ body {
       color 0.15s ease;
   }
   .page-btn:hover {
-    background: #f8fafc;
+    background: var(--color-surface-alt);
   }
   .page-btn.active {
-    background: var(--color-primary);
+    background: var(--color-primary-solid);
     color: #fff;
     font-weight: 600;
   }
@@ -283,6 +432,32 @@ body {
     height: 6px;
     border-radius: 99px;
     background: currentColor;
+  }
+
+  /* Soft tone utilities replace arbitrary hex classes in components. */
+  .tone-danger-soft {
+    background: var(--tone-danger-bg);
+    color: var(--tone-danger-text);
+  }
+  .tone-warning-soft {
+    background: var(--tone-warning-bg);
+    color: var(--tone-warning-text);
+  }
+  .tone-success-soft {
+    background: var(--tone-success-bg);
+    color: var(--tone-success-text);
+  }
+  .tone-info-soft {
+    background: var(--tone-info-bg);
+    color: var(--tone-info-text);
+  }
+  .tone-neutral-soft {
+    background: var(--tone-neutral-bg);
+    color: var(--tone-neutral-text);
+  }
+  .tone-purple-soft {
+    background: var(--tone-purple-bg);
+    color: var(--tone-purple-text);
   }
 
   /* Table cells: one place for the data-table rhythm */
@@ -315,5 +490,66 @@ body {
 
   .mat-mdc-snack-bar-label {
     padding: 0 !important;
+  }
+}
+
+/* ============================================================
+   Dark-mode bridge for Tailwind's built-in palette.
+
+   Most templates use `bg-white` and the slate scale for surfaces. Scoping the
+   overrides to `html.dark` keeps the light theme byte-for-byte unchanged while
+   letting a single toggle restyle every page, including those outside the
+   shared component set.
+   ============================================================ */
+html.dark {
+  .bg-white,
+  .hover\:bg-white:hover {
+    background-color: var(--color-surface);
+  }
+
+  .bg-slate-50,
+  .bg-slate-100,
+  .bg-slate-50\/50,
+  .bg-slate-50\/70,
+  .bg-slate-50\/80,
+  .bg-slate-100\/60,
+  .hover\:bg-slate-50:hover,
+  .hover\:bg-slate-100:hover,
+  .hover\:bg-slate-50\/60:hover,
+  .hover\:bg-slate-50\/70:hover,
+  .hover\:bg-slate-50\/80:hover,
+  .hover\:bg-white:hover,
+  .active\:bg-slate-50:active {
+    background-color: var(--color-surface-alt);
+  }
+
+  .text-slate-400,
+  .text-slate-600 {
+    color: var(--color-muted);
+  }
+  .text-slate-300 {
+    color: var(--color-faint);
+  }
+
+  .border-slate-100,
+  .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--color-line);
+  }
+
+  /* Keep solid accents dark enough for white labels. */
+  .bg-primary {
+    background-color: var(--color-primary-solid);
+  }
+
+  .to-white {
+    --tw-gradient-to: var(--color-surface);
+  }
+
+  circle[stroke='#F1F5F9'] {
+    stroke: var(--color-line);
+  }
+
+  select.field {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239AA9BE' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 }
