@@ -77,6 +77,7 @@ export class AppShellComponent {
         { label: 'Organization Chart', icon: 'sitemap', link: '/organization/chart' },
       ],
     },
+    { label: 'Components', icon: 'layers', link: '/components', exact: true },
     { label: 'Reports', icon: 'reports', link: '', exact: false, soon: true },
     { label: 'Settings', icon: 'settings', link: '', exact: false, soon: true },
   ];
@@ -141,6 +142,10 @@ export function buildBreadcrumbs(url: string): Crumb[] {
 
   if (segments[0] === 'organization') {
     return buildOrganizationCrumbs(segments);
+  }
+
+  if (segments[0] === 'components') {
+    return [{ label: 'Components', link: null }];
   }
 
   if (segments[0] !== 'employees') {
